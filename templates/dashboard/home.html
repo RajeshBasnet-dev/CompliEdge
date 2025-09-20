@@ -1,0 +1,307 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <h1 class="text-2xl font-bold text-gray-900 mb-6">Dashboard Overview</h1>
+        
+        <!-- Stats Grid -->
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Total Users</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_users }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+                            <i class="fas fa-file-contract text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Policies</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_policies }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                            <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Risks</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_risks }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+                            <i class="fas fa-clipboard-check text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Compliance Items</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_checklists }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
+            <!-- Policies by Status -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Policies by Status</h3>
+                </div>
+                <div class="px-4 py-5 sm:p-6">
+                    <canvas id="policiesChart" height="300"></canvas>
+                </div>
+            </div>
+
+            <!-- Risks by Priority -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Risks by Priority</h3>
+                </div>
+                <div class="px-4 py-5 sm:p-6">
+                    <canvas id="risksChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-4 py-5 sm:px-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Recent Activity</h3>
+            </div>
+            <div class="border-t border-gray-200">
+                <ul class="divide-y divide-gray-200">
+                    <li>
+                        <a href="#" class="block hover:bg-gray-50">
+                            <div class="flex items-center px-4 py-4 sm:px-6">
+                                <div class="min-w-0 flex-1 flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="h-10 w-10 rounded-full bg-indigo-500 flex items-center justify-center">
+                                            <i class="fas fa-file-contract text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0 flex-1 px-4 md:grid md:grid-cols-2 md:gap-4">
+                                        <div>
+                                            <p class="text-sm font-medium text-indigo-600 truncate">New Policy Created</p>
+                                            <p class="mt-2 flex items-center text-sm text-gray-500">
+                                                <span>Data Protection Policy v1.0</span>
+                                            </p>
+                                        </div>
+                                        <div class="hidden md:block">
+                                            <div>
+                                                <p class="text-sm text-gray-900">
+                                                    Created by
+                                                    <span class="font-medium">Sarah Johnson</span>
+                                                </p>
+                                                <p class="mt-2 flex items-center text-sm text-gray-500">
+                                                    <time datetime="2020-01-07">Jan 7, 2020</time>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <i class="fas fa-chevron-right text-gray-400"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="block hover:bg-gray-50">
+                            <div class="flex items-center px-4 py-4 sm:px-6">
+                                <div class="min-w-0 flex-1 flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="h-10 w-10 rounded-full bg-yellow-500 flex items-center justify-center">
+                                            <i class="fas fa-exclamation-triangle text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0 flex-1 px-4 md:grid md:grid-cols-2 md:gap-4">
+                                        <div>
+                                            <p class="text-sm font-medium text-yellow-600 truncate">Risk Identified</p>
+                                            <p class="mt-2 flex items-center text-sm text-gray-500">
+                                                <span>Cybersecurity Vulnerability</span>
+                                            </p>
+                                        </div>
+                                        <div class="hidden md:block">
+                                            <div>
+                                                <p class="text-sm text-gray-900">
+                                                    Reported by
+                                                    <span class="font-medium">Michael Chen</span>
+                                                </p>
+                                                <p class="mt-2 flex items-center text-sm text-gray-500">
+                                                    <time datetime="2020-01-07">Jan 7, 2020</time>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <i class="fas fa-chevron-right text-gray-400"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="#" class="block hover:bg-gray-50">
+                            <div class="flex items-center px-4 py-4 sm:px-6">
+                                <div class="min-w-0 flex-1 flex items-center">
+                                    <div class="flex-shrink-0">
+                                        <div class="h-10 w-10 rounded-full bg-green-500 flex items-center justify-center">
+                                            <i class="fas fa-clipboard-check text-white"></i>
+                                        </div>
+                                    </div>
+                                    <div class="min-w-0 flex-1 px-4 md:grid md:grid-cols-2 md:gap-4">
+                                        <div>
+                                            <p class="text-sm font-medium text-green-600 truncate">Compliance Check Completed</p>
+                                            <p class="mt-2 flex items-center text-sm text-gray-500">
+                                                <span>GDPR Article 30 Reporting</span>
+                                            </p>
+                                        </div>
+                                        <div class="hidden md:block">
+                                            <div>
+                                                <p class="text-sm text-gray-900">
+                                                    Completed by
+                                                    <span class="font-medium">David Rodriguez</span>
+                                                </p>
+                                                <p class="mt-2 flex items-center text-sm text-gray-500">
+                                                    <time datetime="2020-01-07">Jan 7, 2020</time>
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div>
+                                    <i class="fas fa-chevron-right text-gray-400"></i>
+                                </div>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Policies by Status Chart
+    const policiesCtx = document.getElementById('policiesChart').getContext('2d');
+    const policiesChart = new Chart(policiesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for item in policies_by_status %}
+                    '{{ item.status }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for item in policies_by_status %}
+                        {{ item.count }},
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#4F46E5',
+                    '#10B981',
+                    '#F59E0B',
+                    '#EF4444',
+                    '#8B5CF6'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+
+    // Risks by Priority Chart
+    const risksCtx = document.getElementById('risksChart').getContext('2d');
+    const risksChart = new Chart(risksCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for item in risks_by_priority %}
+                    '{{ item.priority }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Number of Risks',
+                data: [
+                    {% for item in risks_by_priority %}
+                        {{ item.count }},
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#10B981',
+                    '#3B82F6',
+                    '#F59E0B',
+                    '#EF4444'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}
