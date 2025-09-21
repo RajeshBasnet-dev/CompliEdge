@@ -13,6 +13,14 @@ https://docs.djangoproject.com/en/4.0/ref/settings/
 from pathlib import Path
 import os
 
+# Environment variable configuration
+try:
+    from decouple import config  # python-decouple for .env file support
+except ImportError:
+    # Fallback if python-decouple is not installed
+    def config(key, default=None):
+        return os.environ.get(key, default)
+
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -21,7 +29,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/4.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-!#w5!+z!5v$5%3^*3%8x!2@5!+z!5v$5%3^*3%8x!2@5!+z!5v$5%3^*3%8x'
+SECRET_KEY = config('SECRET_KEY', default='django-insecure-!#w5!+z!5v$5%3^*3%8x!2@5!+z!5v$5%3^*3%8x!2@5!+z!5v$5%3^*3%8x')
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
@@ -48,6 +56,7 @@ INSTALLED_APPS = [
     'notifications',  # Add notifications app
     'workflow',  # Add workflow app
     'security.apps.SecurityConfig',  # Add security app
+    'pages',  # Add pages app
 ]
 
 MIDDLEWARE = [
@@ -87,8 +96,12 @@ WSGI_APPLICATION = 'compliedge.wsgi.application'
 
 DATABASES = {
     'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
+        'ENGINE': config('DB_ENGINE', default='django.db.backends.sqlite3'),
+        'NAME': config('DB_NAME', default=BASE_DIR / 'db.sqlite3'),
+        'USER': config('DB_USER', default=''),
+        'PASSWORD': config('DB_PASSWORD', default=''),
+        'HOST': config('DB_HOST', default=''),
+        'PORT': config('DB_PORT', default=''),
     }
 }
 
@@ -154,13 +167,6 @@ LOGOUT_REDIRECT_URL = '/users/login/'
 
 # Email configuration for Gmail SMTP
 # Note: These values should be overridden in environment variables for security
-import os
-try:
-    from decouple import config  # python-decouple for .env file support
-except ImportError:
-    # Fallback if python-decouple is not installed
-    def config(key, default=None):
-        return os.environ.get(key, default)
 
 # Email settings
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'

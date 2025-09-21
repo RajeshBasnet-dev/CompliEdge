@@ -119,12 +119,7 @@ CompliEdge is a cutting-edge, enterprise-grade Governance, Risk & Compliance (GR
    python manage.py createsuperuser
    ```
 
-6. Initialize sample data:
-   ```
-   python initialize_data.py
-   ```
-
-7. Run the development server:
+6. Run the development server:
    ```
    python manage.py runserver
    ```

@@ -90,8 +90,7 @@ def print_summary():
     print("3. Install dependencies: pip install -r requirements.txt")
     print("4. Run migrations: python migrate_db.py")
     print("5. Create superuser: python create_superuser.py")
-    print("6. Load sample data: python initialize_data.py")
-    print("7. Run server: python run_server.py")
+    print("6. Run server: python run_server.py")
     print()
     
     print("ACCESSING THE APPLICATION:")
@@ -107,7 +106,6 @@ def print_summary():
     print("- migrate_db.py     # Apply database migrations")
     print("- make_migrations.py # Create database migrations")
     print("- create_superuser.py # Create admin user")
-    print("- initialize_data.py # Load sample data")
     print("- check_structure.py # Verify project structure")
     print()
     

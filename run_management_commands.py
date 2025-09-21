@@ -10,10 +10,6 @@ from django.core.management import call_command
 def run_management_commands():
     print("Running management commands...")
     
-    # Create sample data
-    print("Creating sample data...")
-    call_command('shell', '-c', 'exec(open("initialize_data.py").read())')
-    
     # Run migrations
     print("Running migrations...")
     call_command('migrate')

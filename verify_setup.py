@@ -92,7 +92,6 @@ def verify_files():
         'static/js/custom.js',
         
         # Scripts
-        'initialize_data.py',
         'run_server.py',
         'run_tests.py',
         'collect_static.py',
@@ -153,8 +152,7 @@ def verify_files():
         print("3. Install dependencies: pip install -r requirements.txt")
         print("4. Run database migrations: python migrate_db.py")
         print("5. Create a superuser: python create_superuser.py")
-        print("6. Load sample data: python initialize_data.py")
-        print("7. Start the development server: python run_server.py")
+        print("6. Start the development server: python run_server.py")
         print()
         print("Setup is COMPLETE! You can now run the application.")
     

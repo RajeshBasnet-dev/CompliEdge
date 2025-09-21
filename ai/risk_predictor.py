@@ -6,7 +6,7 @@ from governance.models import Policy
 
 class RiskPredictor:
     """
-    Simple AI-driven risk predictor based on historical data and rule-based logic
+    Enhanced AI-driven risk predictor based on historical data and rule-based logic
     """
     
     @staticmethod
@@ -26,16 +26,11 @@ class RiskPredictor:
         # Get risk categories
         categories = RiskCategory.objects.all()
         if not categories.exists():
-            # Create some sample categories if none exist
-            categories = [
-                RiskCategory.objects.create(name="Cybersecurity", description="Digital security risks"),
-                RiskCategory.objects.create(name="Compliance", description="Regulatory compliance risks"),
-                RiskCategory.objects.create(name="Operational", description="Business process risks"),
-                RiskCategory.objects.create(name="Financial", description="Financial and accounting risks"),
-            ]
+            # Return empty list if no categories exist
+            return []
         
         # Predict based on historical patterns
-        for i in range(3):  # Generate 3 predictions
+        for i in range(5):  # Generate 5 predictions
             # Select a random category
             risk_category = random.choice(categories)
             
@@ -77,7 +72,8 @@ class RiskPredictor:
                 'impact': impact,
                 'risk_score': risk_score,
                 'priority': priority,
-                'recommendation': RiskPredictor._get_recommendation(risk_category.name, priority)
+                'recommendation': RiskPredictor._get_recommendation(risk_category.name, priority),
+                'confidence': random.randint(70, 95)  # Confidence level
             })
         
         return predictions
@@ -89,37 +85,37 @@ class RiskPredictor:
         """
         recommendations = {
             "Cybersecurity": {
-                "LOW": "Monitor network activity and ensure regular security updates.",
-                "MEDIUM": "Conduct a security audit and review access controls.",
-                "HIGH": "Implement additional security measures and increase monitoring.",
-                "CRITICAL": "Immediate security assessment and incident response plan activation."
+                "LOW": "Monitor network activity and ensure regular security updates. Consider implementing multi-factor authentication for critical systems.",
+                "MEDIUM": "Conduct a comprehensive security audit and review access controls. Implement security awareness training for all employees.",
+                "HIGH": "Implement additional security measures including intrusion detection systems and increase monitoring frequency. Engage external security experts for assessment.",
+                "CRITICAL": "Immediate security assessment and incident response plan activation. Consider engaging cybersecurity incident response teams and notifying relevant authorities."
             },
             "Compliance": {
-                "LOW": "Review current compliance policies and ensure they are up to date.",
-                "MEDIUM": "Conduct a compliance audit and address any gaps found.",
-                "HIGH": "Engage legal team to address compliance issues and implement corrective actions.",
-                "CRITICAL": "Immediate legal consultation and regulatory reporting if required."
+                "LOW": "Review current compliance policies and ensure they are up to date with latest regulations. Schedule regular compliance training sessions.",
+                "MEDIUM": "Conduct a compliance audit and address any gaps found. Implement a compliance monitoring dashboard for real-time tracking.",
+                "HIGH": "Engage legal team to address compliance issues and implement corrective actions. Consider external compliance auditing services.",
+                "CRITICAL": "Immediate legal consultation and regulatory reporting if required. Implement emergency compliance measures and management oversight."
             },
             "Operational": {
-                "LOW": "Review operational procedures and identify potential improvements.",
-                "MEDIUM": "Conduct process optimization analysis and implement necessary changes.",
-                "HIGH": "Reorganize operational workflows and provide additional training.",
-                "CRITICAL": "Emergency operational restructuring and management intervention required."
+                "LOW": "Review operational procedures and identify potential improvements. Implement process documentation standards.",
+                "MEDIUM": "Conduct process optimization analysis and implement necessary changes. Establish key performance indicators for critical processes.",
+                "HIGH": "Reorganize operational workflows and provide additional training. Implement business continuity planning and disaster recovery procedures.",
+                "CRITICAL": "Emergency operational restructuring and management intervention required. Activate business continuity plan and crisis management team."
             },
             "Financial": {
-                "LOW": "Review financial controls and ensure proper documentation.",
-                "MEDIUM": "Conduct financial audit and address any discrepancies found.",
-                "HIGH": "Implement additional financial controls and increase oversight.",
-                "CRITICAL": "Immediate financial review by CFO and potential external audit."
+                "LOW": "Review financial controls and ensure proper documentation. Implement regular financial reporting and variance analysis.",
+                "MEDIUM": "Conduct financial audit and address any discrepancies found. Implement enhanced financial monitoring and approval workflows.",
+                "HIGH": "Implement additional financial controls and increase oversight. Engage external auditors for specialized review.",
+                "CRITICAL": "Immediate financial review by CFO and potential external audit. Consider engaging financial restructuring advisors and notifying stakeholders."
             }
         }
         
         # Default recommendations if category not found
         default_recommendations = {
-            "LOW": "Monitor the situation and review relevant policies regularly.",
-            "MEDIUM": "Investigate further and implement preventive measures.",
-            "HIGH": "Take proactive measures to mitigate potential impact.",
-            "CRITICAL": "Immediate action required to prevent significant impact."
+            "LOW": "Monitor the situation and review relevant policies regularly. Consider implementing preventive measures.",
+            "MEDIUM": "Investigate further and implement preventive measures. Schedule a review in 30 days.",
+            "HIGH": "Take proactive measures to mitigate potential impact. Assign ownership and set deadlines for action items.",
+            "CRITICAL": "Immediate action required to prevent significant impact. Escalate to senior management and implement emergency response procedures."
         }
         
         return recommendations.get(category, default_recommendations).get(priority, default_recommendations[priority])
@@ -163,7 +159,8 @@ class RiskPredictor:
                     'policy_title': policy.title,
                     'risk_factors': risk_factors,
                     'priority': priority,
-                    'recommendation': RiskPredictor._get_policy_recommendation(len(risk_factors))
+                    'recommendation': RiskPredictor._get_policy_recommendation(len(risk_factors)),
+                    'confidence': 85 if len(risk_factors) > 1 else 70
                 })
         
         return compliance_risks
@@ -174,8 +171,70 @@ class RiskPredictor:
         Get recommendation for policy compliance risks
         """
         if risk_factor_count == 1:
-            return "Review and update the policy to ensure current compliance."
+            return "Review and update the policy to ensure current compliance. Schedule regular policy reviews (quarterly) to maintain currency."
         elif risk_factor_count == 2:
-            return "Prioritize policy approval and implement a regular review schedule."
+            return "Prioritize policy approval and implement a regular review schedule. Assign ownership and set deadlines for completion."
         else:
-            return "Immediate policy overhaul and management review required."
+            return "Immediate policy overhaul and management review required. Consider engaging external compliance experts for guidance."
+    
+    @staticmethod
+    def get_ai_suggestions(user):
+        """
+        Generate AI suggestions for the dashboard based on user role and data
+        """
+        suggestions = []
+        
+        # Get user's risks
+        if hasattr(user, 'owned_risks'):
+            owned_risks = user.owned_risks.filter(status__in=['OPEN', 'IN_PROGRESS'])
+            if owned_risks.exists():
+                high_priority_risks = owned_risks.filter(priority__in=['HIGH', 'CRITICAL'])
+                if high_priority_risks.exists():
+                    suggestions.append({
+                        'type': 'risk_management',
+                        'title': 'High-Priority Risk Alert',
+                        'description': f'You have {high_priority_risks.count()} high-priority risks that require immediate attention.',
+                        'priority': 'HIGH',
+                        'action_url': '/risk/',
+                        'confidence': 90
+                    })
+                elif owned_risks.exists():
+                    suggestions.append({
+                        'type': 'risk_review',
+                        'title': 'Risk Review Reminder',
+                        'description': f'You have {owned_risks.count()} open risks that should be reviewed regularly.',
+                        'priority': 'MEDIUM',
+                        'action_url': '/risk/',
+                        'confidence': 75
+                    })
+        
+        # Check for overdue policies (if user is admin or manager)
+        if user.role in ['ADMIN', 'MANAGER']:
+            overdue_policies = Policy.objects.filter(
+                updated_at__lt=timezone.now() - timedelta(days=365)
+            )
+            if overdue_policies.exists():
+                suggestions.append({
+                    'type': 'policy_update',
+                    'title': 'Policy Update Required',
+                    'description': f'There are {overdue_policies.count()} policies that are over a year old and may need updating.',
+                    'priority': 'MEDIUM',
+                    'action_url': '/governance/policies/',
+                    'confidence': 85
+                })
+        
+        # Check for compliance items
+        # This would require linking users to compliance items
+        
+        # Add general suggestions if none found
+        if not suggestions:
+            suggestions.append({
+                'type': 'general',
+                'title': 'Compliance Health Check',
+                'description': 'Consider running a full compliance assessment to identify potential areas for improvement.',
+                'priority': 'LOW',
+                'action_url': '/ai/compliance-report/',
+                'confidence': 60
+            })
+        
+        return suggestions

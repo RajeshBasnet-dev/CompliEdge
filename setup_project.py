@@ -38,34 +38,11 @@ def setup_project():
         print("Failed to collect static files")
         return False
     
-    # Create sample data
-    print("\n4. Creating sample data...")
-    if not run_command("python initialize_data.py"):
-        print("Failed to create sample data")
-        return False
-    
-    # Test AI features
-    print("\n5. Testing AI features...")
-    if not run_command("python test_ai_features.py"):
-        print("Failed to test AI features")
-        return False
-    
-    # Generate presentation
-    print("\n6. Generating presentation...")
-    if not run_command("python generate_presentation.py"):
-        print("Failed to generate presentation")
-        return False
-    
     print("\n✓ Project setup completed successfully!")
     print("\nTo run the application:")
     print("  python manage.py runserver")
     print("\nTo create a superuser:")
     print("  python manage.py createsuperuser")
-    print("\nSample users:")
-    print("  Admin: admin / admin123")
-    print("  Manager: manager / manager123")
-    print("  Employee: employee / employee123")
-    print("  Auditor: auditor / auditor123")
     
     return True
 

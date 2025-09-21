@@ -172,3 +172,22 @@ def create_company(request):
     # Generate a list of existing companies
     companies = Company.objects.all()
     return render(request, 'users/create_company.html', {'companies': companies})
+
+@login_required
+def delete_account(request):
+    """
+    Delete the user's account with confirmation
+    """
+    if request.method == 'POST':
+        # Check if the user confirmed the deletion
+        if request.POST.get('confirm') == 'yes':
+            user = request.user
+            username = user.username
+            user.delete()
+            messages.success(request, f'Account {username} has been successfully deleted.')
+            return redirect('users:login')
+        else:
+            messages.info(request, 'Account deletion cancelled.')
+            return redirect('users:profile')
+    
+    return render(request, 'users/delete_account.html')

@@ -47,15 +47,7 @@ python manage.py createsuperuser
 
 Follow the prompts to create an administrative user.
 
-### 6. Load Sample Data (Optional)
-
-To load sample data for testing:
-
-```bash
-python initialize_data.py
-```
-
-### 7. Run the Development Server
+### 6. Run the Development Server
 
 ```bash
 python manage.py runserver

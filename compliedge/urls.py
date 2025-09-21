@@ -31,6 +31,7 @@ urlpatterns = [
     path('notifications/', include('notifications.urls')),
     path('workflow/', include('workflow.urls')),
     path('security/', include('security.urls')),
+    path('pages/', include('pages.urls')),
 ]
 
 if settings.DEBUG:

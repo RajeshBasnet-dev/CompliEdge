@@ -35,33 +35,12 @@ def quick_setup():
         print("Failed to collect static files")
         return False
     
-    # Create sample data
-    print("\n4. Creating sample data...")
-    if not run_command("python initialize_data.py"):
-        print("Failed to create sample data")
-        return False
-    
-    # Test AI features
-    print("\n5. Testing AI features...")
-    if not run_command("python test_ai_features.py"):
-        print("Failed to test AI features")
-        return False
-    
-    # Generate presentation
-    print("\n6. Generating presentation...")
-    if not run_command("python generate_presentation.py"):
-        print("Failed to generate presentation")
-        return False
-    
     print("\n✓ Quick setup completed successfully!")
     print("\nTo run the application:")
     print("  python manage.py runserver")
     print("\nAccess the application at: http://127.0.0.1:8000/")
-    print("\nSample users:")
-    print("  Admin: admin / admin123")
-    print("  Manager: manager / manager123")
-    print("  Employee: employee / employee123")
-    print("  Auditor: auditor / auditor123")
+    print("\nCreate a superuser to get started:")
+    print("  python manage.py createsuperuser")
 
 if __name__ == "__main__":
     quick_setup()

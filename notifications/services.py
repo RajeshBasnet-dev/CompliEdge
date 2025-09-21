@@ -1,6 +1,7 @@
 from django.core.mail import send_mail
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.utils import timezone
 from .models import Notification, EmailNotification
 from ai.compliance_checker import ComplianceChecker
 from ai.risk_predictor import RiskPredictor
@@ -132,7 +133,7 @@ class NotificationService:
         Send notifications for pending approvals
         """
         # This would check for pending approvals in the system
-        # For now, we'll just send a sample notification to admins
+        # For now, we'll just send a general notification to admins if needed
         pending_approvals = 0  # In a real implementation, this would be calculated
         
         if pending_approvals > 0:

@@ -148,20 +148,5 @@ def risk_predict(request):
     Available to all authenticated users
     """
     # This would be replaced with actual AI/ML logic in a real implementation
-    # For now, we'll return sample predictions
-    predictions = [
-        {
-            'risk': 'Data Breach Risk',
-            'likelihood': 0.75,
-            'impact': 0.9,
-            'recommendation': 'Implement multi-factor authentication and regular security audits'
-        },
-        {
-            'risk': 'Regulatory Compliance Risk',
-            'likelihood': 0.6,
-            'impact': 0.8,
-            'recommendation': 'Conduct quarterly compliance training and update policies'
-        }
-    ]
-    
-    return JsonResponse({'predictions': predictions})
+    # For now, we'll return an empty response
+    return JsonResponse({'predictions': []})
