@@ -35,7 +35,12 @@ class AdminLoginView(LoginView):
             return self.form_invalid(form)
         
         # If the user is an admin, proceed with login
-        return super().form_valid(form)
+        response = super().form_valid(form)
+        
+        # Set session timeout (30 minutes)
+        self.request.session.set_expiry(1800)  # 30 minutes in seconds
+        
+        return response
     
     def get_success_url(self):
         return reverse_lazy('users:admin_dashboard')

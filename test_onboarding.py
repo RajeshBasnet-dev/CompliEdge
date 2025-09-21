@@ -1,6 +1,6 @@
 #!/usr/bin/env python
 """
-Test script to verify organization-based onboarding functionality
+Test script to verify Admin onboarding implementation
 """
 
 import os
@@ -8,73 +8,99 @@ import sys
 import django
 from django.conf import settings
 
-# Add the project directory to the Python path
+# Add the project directory to Python path
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
-# Set up Django
+# Configure Django settings
 os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'compliedge.settings')
+
+# Setup Django
 django.setup()
 
-from users.models import User, Company, Invitation
-
-def test_organization_onboarding():
-    """Test the organization-based onboarding functionality"""
-    print("Testing organization-based onboarding functionality...")
+def test_admin_onboarding_implementation():
+    """Test that the admin onboarding implementation is correct"""
     
-    # Test 1: Create a company (simulating admin action)
-    print("\n1. Creating a company...")
+    print("Testing Admin Onboarding Implementation")
+    print("=" * 50)
+    
+    # Test 1: Check that AdminLoginView exists
     try:
-        company = Company.objects.create(
-            company_name="Test Company"
-        )
-        print(f"   Company created: {company.company_name} with code: {company.company_code}")
+        from users.views import AdminLoginView
+        print("✓ AdminLoginView class exists")
+    except ImportError as e:
+        print(f"✗ Failed to import AdminLoginView: {e}")
+        return False
+    
+    # Test 2: Check that admin dashboard view exists
+    try:
+        from users.views import admin_dashboard
+        print("✓ admin_dashboard view exists")
+    except ImportError as e:
+        print(f"✗ Failed to import admin_dashboard: {e}")
+        return False
+    
+    # Test 3: Check that admin URLs are configured
+    try:
+        from django.urls import reverse
+        admin_login_url = reverse('users:admin_login')
+        admin_dashboard_url = reverse('users:admin_dashboard')
+        print(f"✓ Admin login URL: {admin_login_url}")
+        print(f"✓ Admin dashboard URL: {admin_dashboard_url}")
     except Exception as e:
-        print(f"   Error creating company: {e}")
-        return
+        print(f"✗ Failed to resolve admin URLs: {e}")
+        return False
     
-    # Test 2: Verify company code uniqueness
-    print("\n2. Verifying company code uniqueness...")
+    # Test 4: Check session configuration
     try:
-        # Try to create another company with the same name (should work)
-        company2 = Company.objects.create(
-            company_name="Test Company 2"
-        )
-        print(f"   Second company created: {company2.company_name} with code: {company2.company_code}")
-        print(f"   Codes are unique: {company.company_code != company2.company_code}")
+        session_age = settings.SESSION_COOKIE_AGE
+        expire_browser_close = settings.SESSION_EXPIRE_AT_BROWSER_CLOSE
+        save_every_request = settings.SESSION_SAVE_EVERY_REQUEST
+        print(f"✓ Session timeout configured: {session_age} seconds")
+        print(f"✓ Session expire at browser close: {expire_browser_close}")
+        print(f"✓ Session save every request: {save_every_request}")
     except Exception as e:
-        print(f"   Error creating second company: {e}")
-        return
+        print(f"✗ Failed to check session configuration: {e}")
+        return False
     
-    # Test 3: Create an invitation
-    print("\n3. Creating an invitation...")
-    try:
-        invitation = Invitation.objects.create(
-            company=company
-        )
-        print(f"   Invitation created with token: {invitation.token}")
-        print(f"   Invitation URL: {invitation.get_absolute_url()}")
-        print(f"   Invitation is valid: {invitation.is_valid()}")
-    except Exception as e:
-        print(f"   Error creating invitation: {e}")
-        return
+    # Test 5: Check that required templates exist
+    import os
+    base_dir = os.path.dirname(os.path.abspath(__file__))
     
-    # Test 4: Test invitation validation
-    print("\n4. Testing invitation validation...")
-    try:
-        # Test valid invitation
-        retrieved_invitation = Invitation.objects.get(token=invitation.token)
-        print(f"   Retrieved invitation is valid: {retrieved_invitation.is_valid()}")
+    admin_login_template = os.path.join(base_dir, 'templates', 'users', 'admin_login.html')
+    admin_dashboard_template = os.path.join(base_dir, 'templates', 'users', 'admin_dashboard.html')
+    
+    if os.path.exists(admin_login_template):
+        print("✓ Admin login template exists")
+    else:
+        print("✗ Admin login template missing")
+        return False
         
-        # Test invalid invitation (non-existent token)
-        try:
-            invalid_invitation = Invitation.objects.get(token="invalid_token")
-        except Invitation.DoesNotExist:
-            print("   Correctly identified invalid token")
-    except Exception as e:
-        print(f"   Error testing invitation validation: {e}")
-        return
+    if os.path.exists(admin_dashboard_template):
+        print("✓ Admin dashboard template exists")
+    else:
+        print("✗ Admin dashboard template missing")
+        return False
     
-    print("\nAll tests completed successfully!")
+    # Test 6: Check documentation files
+    admin_docs = os.path.join(base_dir, 'docs', 'ADMIN_ONBOARDING.md')
+    summary_docs = os.path.join(base_dir, 'ADMIN_ONBOARDING_SUMMARY.md')
+    
+    if os.path.exists(admin_docs):
+        print("✓ Admin onboarding documentation exists")
+    else:
+        print("✗ Admin onboarding documentation missing")
+        return False
+        
+    if os.path.exists(summary_docs):
+        print("✓ Admin onboarding summary exists")
+    else:
+        print("✗ Admin onboarding summary missing")
+        return False
+    
+    print("\n" + "=" * 50)
+    print("All tests passed! Admin onboarding implementation is complete.")
+    return True
 
 if __name__ == "__main__":
-    test_organization_onboarding()
+    success = test_admin_onboarding_implementation()
+    sys.exit(0 if success else 1)

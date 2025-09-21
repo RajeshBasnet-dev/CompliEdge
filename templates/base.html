@@ -55,6 +55,11 @@
                         <a href="{% url 'dashboard:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}nav-link-active{% endif %} border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                             Dashboard
                         </a>
+                        {% if user.role == 'ADMIN' %}
+                        <a href="{% url 'users:admin_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'admin_dashboard' %}nav-link-active{% endif %} border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
+                            Admin
+                        </a>
+                        {% endif %}
                         <a href="{% url 'governance:policy_list' %}" class="nav-link {% if 'governance' in request.resolver_match.app_names %}nav-link-active{% endif %} border-transparent text-gray-500 hover:border-gray-300 hover:text-gray-700 inline-flex items-center px-1 pt-1 border-b-2 text-sm font-medium">
                             Governance
                         </a>
@@ -108,6 +113,11 @@
                                     <a href="{% url 'users:profile' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
                                         <i class="fas fa-user mr-2"></i>Your Profile
                                     </a>
+                                    {% if user.role == 'ADMIN' %}
+                                    <a href="{% url 'users:admin_dashboard' %}" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
+                                        <i class="fas fa-user-shield mr-2"></i>Admin Dashboard
+                                    </a>
+                                    {% endif %}
                                     <a href="#" class="block px-4 py-2 text-sm text-gray-700 hover:bg-gray-100" role="menuitem">
                                         <i class="fas fa-cog mr-2"></i>Settings
                                     </a>
