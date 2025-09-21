@@ -1,6 +1,6 @@
 # CompliEdge - Governance, Risk & Compliance Management System
 
-CompliEdge is a cutting-edge, enterprise-grade GRC (Governance, Risk, Compliance) management system built with Django and modern web technologies.
+CompliEdge is a cutting-edge, enterprise-grade GRC (Governance, Risk, Compliance) management system built with Django and modern web technologies. The system provides comprehensive tools for managing governance policies, identifying and mitigating risks, and ensuring compliance with regulatory frameworks.
 
 ## Project Structure
 
@@ -12,6 +12,11 @@ CompliEdge/
 ├── risk/               # Risk assessment and management
 ├── compliance/         # Compliance frameworks and requirements
 ├── dashboard/          # Main dashboard and analytics
+├── ai/                 # AI-driven risk prediction and compliance checking
+├── notifications/      # Smart notification system
+├── workflow/           # Workflow and approval management
+├── security/           # Security features (2FA, audit logs)
+├── permissions/        # Role-based access control
 ├── templates/          # HTML templates
 ├── static/             # CSS, JavaScript, and static assets
 ├── media/              # User-uploaded files
@@ -29,6 +34,10 @@ CompliEdge/
 - **Dashboard & Analytics**: Interactive dashboards with real-time data visualization
 - **Notifications**: Email and in-app notifications
 - **AI-Driven Insights**: Predictive analytics for risk assessment
+- **Role-Based Access Control (RBAC)**: Fine-grained permissions for each user role
+- **Workflow Management**: Multi-step approval processes for policies and risks
+- **Security Features**: Two-factor authentication and comprehensive audit logs
+- **Collaboration Tools**: Internal commenting system for policies, risks, and compliance items
 
 ## Installation
 
@@ -80,13 +89,23 @@ CompliEdge/
 - `python check_structure.py` - Verify project structure
 - `python verify_setup.py` - Verify development environment
 - `python project_summary.py` - Display project information
+- `python generate_presentation.py` - Generate PowerPoint presentation
+- `python test_ai_features.py` - Test AI features and notifications
+- `python run_management_commands.py` - Run all management commands
+
+## Management Commands
+
+- `python manage.py send_smart_notifications` - Send smart notifications for compliance issues, risks, and approvals
 
 ## Technologies Used
 
 - **Backend**: Django 4.x, Python 3.8+
-- **Frontend**: HTML5, Tailwind CSS, JavaScript
+- **Frontend**: HTML5, Tailwind CSS, JavaScript, Chart.js
 - **Database**: SQLite (default), PostgreSQL (recommended for production)
 - **Authentication**: Django's built-in authentication system
+- **Security**: Two-factor authentication (pyotp, qrcode)
+- **AI/ML**: Rule-based logic for risk prediction
+- **Presentation**: PowerPoint generation (python-pptx)
 - **Static Files**: Custom CSS and JavaScript
 
 ## Contributing

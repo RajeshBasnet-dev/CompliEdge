@@ -27,6 +27,10 @@ urlpatterns = [
     path('risk/', include('risk.urls')),
     path('compliance/', include('compliance.urls')),
     path('dashboard/', include('dashboard.urls')),
+    path('ai/', include('ai.urls')),
+    path('notifications/', include('notifications.urls')),
+    path('workflow/', include('workflow.urls')),
+    path('security/', include('security.urls')),
 ]
 
 if settings.DEBUG:

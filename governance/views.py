@@ -5,8 +5,12 @@ from django.http import HttpResponse
 from django.core.paginator import Paginator
 from .models import Policy, PolicyDocument, PolicyComment
 from .forms import PolicyForm, PolicyCommentForm
+from permissions.decorators import admin_required, manager_required, auditor_required, employee_required
+from permissions.utils import can_manage_policies
+from users.models import User
 
 @login_required
+@auditor_required
 def policy_list(request):
     """
     Display list of policies with filtering options
@@ -34,6 +38,7 @@ def policy_list(request):
     })
 
 @login_required
+@auditor_required
 def policy_detail(request, pk):
     """
     Display policy details with comments
@@ -42,27 +47,32 @@ def policy_detail(request, pk):
     comments = policy.comments.all().order_by('-created_at')
     
     if request.method == 'POST':
-        comment_form = PolicyCommentForm(request.POST)
-        if comment_form.is_valid():
-            comment = comment_form.save(commit=False)
-            comment.policy = policy
-            comment.author = request.user
-            comment.save()
-            messages.success(request, 'Comment added successfully!')
-            return redirect('governance:policy_detail', pk=policy.pk)
-    else:
-        comment_form = PolicyCommentForm()
+        # Only non-auditors can add comments
+        if request.user.role != User.Role.AUDITOR:
+            comment_form = PolicyCommentForm(request.POST)
+            if comment_form.is_valid():
+                comment = comment_form.save(commit=False)
+                comment.policy = policy
+                comment.author = request.user
+                comment.save()
+                messages.success(request, 'Comment added successfully!')
+                return redirect('governance:policy_detail', pk=policy.pk)
+        else:
+            messages.error(request, 'Auditors can only view policies.')
+    
+    comment_form = PolicyCommentForm()
     
     return render(request, 'governance/policy_detail.html', {
         'policy': policy,
         'comments': comments,
-        'comment_form': comment_form
+        'comment_form': comment_form,
+        'can_manage_policies': can_manage_policies(request.user)
     })
 
-@login_required
+@admin_required
 def policy_create(request):
     """
-    Create a new policy
+    Create a new policy (Admin only)
     """
     if request.method == 'POST':
         form = PolicyForm(request.POST)
@@ -77,10 +87,10 @@ def policy_create(request):
     
     return render(request, 'governance/policy_form.html', {'form': form, 'title': 'Create Policy'})
 
-@login_required
+@admin_required
 def policy_edit(request, pk):
     """
-    Edit an existing policy
+    Edit an existing policy (Admin only)
     """
     policy = get_object_or_404(Policy, pk=pk)
     

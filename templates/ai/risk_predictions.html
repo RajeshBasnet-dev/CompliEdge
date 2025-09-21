@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Risk Predictions - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <div class="md:flex md:items-center md:justify-between mb-6">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                    AI Risk Predictions
+                </h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    Potential risks identified by our AI system based on historical data and patterns.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Risk Predictions Section -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Predicted Risks</h3>
+                <p class="mt-1 text-sm text-gray-500">Potential risks that may emerge based on historical patterns.</p>
+            </div>
+            <div class="px-4 py-5 sm:px-6">
+                {% if predictions %}
+                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                        {% for prediction in predictions %}
+                            <div class="bg-gray-50 rounded-lg p-6">
+                                <div class="flex items-center justify-between">
+                                    <h4 class="text-lg font-medium text-gray-900">{{ prediction.title }}</h4>
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium 
+                                        {% if prediction.priority == 'LOW' %}bg-green-100 text-green-800
+                                        {% elif prediction.priority == 'MEDIUM' %}bg-yellow-100 text-yellow-800
+                                        {% elif prediction.priority == 'HIGH' %}bg-red-100 text-red-800
+                                        {% elif prediction.priority == 'CRITICAL' %}bg-purple-100 text-purple-800
+                                        {% endif %}">
+                                        {{ prediction.priority }}
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-500">{{ prediction.description }}</p>
+                                <div class="mt-4">
+                                    <div class="flex justify-between text-sm text-gray-500">
+                                        <span>Category: {{ prediction.category }}</span>
+                                    </div>
+                                    <div class="mt-2 flex justify-between text-sm text-gray-500">
+                                        <span>Likelihood: {{ prediction.likelihood }}/5</span>
+                                        <span>Impact: {{ prediction.impact }}/5</span>
+                                    </div>
+                                    <div class="mt-2">
+                                        <div class="flex justify-between text-sm font-medium text-gray-700">
+                                            <span>Risk Score</span>
+                                            <span>{{ prediction.risk_score }}</span>
+                                        </div>
+                                        <div class="mt-1 w-full bg-gray-200 rounded-full h-2">
+                                            <div class="bg-indigo-600 h-2 rounded-full" 
+                                                style="width: {{ prediction.risk_score * 4 }}%"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="mt-4 pt-4 border-t border-gray-200">
+                                    <h5 class="text-sm font-medium text-gray-900">Recommendation</h5>
+                                    <p class="mt-1 text-sm text-gray-500">{{ prediction.recommendation }}</p>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-chart-line text-gray-400 text-4xl"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No predictions available</h3>
+                        <p class="mt-1 text-sm text-gray-500">Insufficient historical data to generate predictions.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Compliance Risk Predictions Section -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Policy Compliance Risks</h3>
+                <p class="mt-1 text-sm text-gray-500">Policies that may pose compliance risks.</p>
+            </div>
+            <div class="px-4 py-5 sm:px-6">
+                {% if compliance_risks %}
+                    <div class="overflow-hidden bg-white shadow sm:rounded-md">
+                        <ul class="divide-y divide-gray-200">
+                            {% for risk in compliance_risks %}
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="truncate text-sm font-medium text-indigo-600">{{ risk.policy_title }}</p>
+                                            <div class="ml-2 flex flex-shrink-0">
+                                                <p class="inline-flex rounded-full bg-red-100 px-2 text-xs font-semibold leading-5 text-red-800">
+                                                    {{ risk.priority }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-gray-500">
+                                                    <i class="fas fa-exclamation-triangle mr-1.5 text-gray-400"></i>
+                                                    Risk Factors:
+                                                </p>
+                                                <ul class="mt-1 list-disc list-inside text-sm text-gray-500 sm:ml-4">
+                                                    {% for factor in risk.risk_factors %}
+                                                        <li>{{ factor }}</li>
+                                                    {% endfor %}
+                                                </ul>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 pt-2 border-t border-gray-100">
+                                            <h5 class="text-sm font-medium text-gray-900">Recommendation</h5>
+                                            <p class="mt-1 text-sm text-gray-500">{{ risk.recommendation }}</p>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-file-contract text-gray-400 text-4xl"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No compliance risks identified</h3>
+                        <p class="mt-1 text-sm text-gray-500">All policies appear to be compliant.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

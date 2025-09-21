@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>High Priority Risk Alert</title>
+</head>
+<body>
+    <h2>High Priority Risk Alert</h2>
+    <p>Hello,</p>
+    <p>A high priority risk has been identified in CompliEdge:</p>
+    <ul>
+        <li><strong>Risk:</strong> {{ risk.title }}</li>
+        <li><strong>Category:</strong> {{ category.name }}</li>
+        <li><strong>Description:</strong> {{ risk.description|truncatewords:20 }}</li>
+        <li><strong>Priority:</strong> {{ risk.priority }}</li>
+        <li><strong>Owner:</strong> {{ owner.get_full_name|default:owner.username }}</li>
+    </ul>
+    <p>Please log in to CompliEdge to review and address this risk.</p>
+    <p>Thank you,<br>The CompliEdge Team</p>
+</body>
+</html>

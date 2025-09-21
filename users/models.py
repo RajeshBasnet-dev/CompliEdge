@@ -1,6 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
+from django.utils import timezone
 
 class User(AbstractUser):
     """
@@ -24,11 +25,27 @@ class User(AbstractUser):
     department = models.CharField(max_length=100, blank=True)
     position = models.CharField(max_length=100, blank=True)
     mfa_enabled = models.BooleanField(default=False)
+    company = models.ForeignKey('Company', on_delete=models.SET_NULL, null=True, blank=True, related_name='employees')
     
     def save(self, *args, **kwargs):
         if not self.pk:
             self.role = self.base_role
         return super().save(*args, **kwargs)
+
+class Company(models.Model):
+    """
+    Company model for multi-tenant functionality
+    """
+    company_name = models.CharField(max_length=200, unique=True)
+    company_code = models.CharField(max_length=50, unique=True)
+    created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_companies')
+    created_at = models.DateTimeField(default=timezone.now)
+    
+    class Meta:
+        verbose_name_plural = "Companies"
+    
+    def __str__(self):
+        return f"{self.company_name} ({self.company_code})"
 
 class UserProfile(models.Model):
     """

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Policy Approval Required</title>
+</head>
+<body>
+    <h2>Policy Approval Required</h2>
+    <p>Hello,</p>
+    <p>A policy requires your approval in CompliEdge:</p>
+    <ul>
+        <li><strong>Policy:</strong> {{ policy.title }}</li>
+        <li><strong>Description:</strong> {{ policy.description|truncatewords:20 }}</li>
+        <li><strong>Workflow:</strong> {{ workflow.name }}</li>
+    </ul>
+    <p>Please log in to CompliEdge to review and approve this policy.</p>
+    <p>Thank you,<br>The CompliEdge Team</p>
+</body>
+</html>

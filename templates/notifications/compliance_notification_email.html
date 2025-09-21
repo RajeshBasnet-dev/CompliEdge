@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Compliance Notification</title>
+</head>
+<body>
+    <h2>Compliance Notification</h2>
+    <p>Hello,</p>
+    <p>A compliance item requires your attention in CompliEdge:</p>
+    <ul>
+        <li><strong>Framework:</strong> {{ framework.name }} ({{ framework.abbreviation }})</li>
+        <li><strong>Requirement:</strong> {{ requirement.clause }} - {{ requirement.title }}</li>
+        <li><strong>Description:</strong> {{ requirement.description|truncatewords:20 }}</li>
+    </ul>
+    <p>Please log in to CompliEdge to review and update this compliance item.</p>
+    <p>Thank you,<br>The CompliEdge Team</p>
+</body>
+</html>

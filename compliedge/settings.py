@@ -43,6 +43,11 @@ INSTALLED_APPS = [
     'risk.apps.RiskConfig',
     'compliance.apps.ComplianceConfig',
     'dashboard.apps.DashboardConfig',
+    'permissions',  # Add permissions app
+    'ai',  # Add AI app
+    'notifications',  # Add notifications app
+    'workflow',  # Add workflow app
+    'security.apps.SecurityConfig',  # Add security app
 ]
 
 MIDDLEWARE = [
@@ -53,6 +58,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'permissions.middleware.CompanyAccessMiddleware',  # Add company access middleware
 ]
 
 ROOT_URLCONF = 'compliedge.urls'
@@ -145,3 +151,23 @@ LOGOUT_REDIRECT_URL = '/'
 # Password change URLs
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/users/login/'
+
+# Email configuration for Gmail SMTP
+# Note: These values should be overridden in environment variables for security
+import os
+try:
+    from decouple import config  # python-decouple for .env file support
+except ImportError:
+    # Fallback if python-decouple is not installed
+    def config(key, default=None):
+        return os.environ.get(key, default)
+
+# Email settings
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = 'smtp.gmail.com'
+EMAIL_PORT = 587
+EMAIL_USE_TLS = True
+EMAIL_USE_SSL = False
+EMAIL_HOST_USER = config('EMAIL_HOST_USER', default='basnetrajesh245@gmail.com')
+EMAIL_HOST_PASSWORD = config('EMAIL_HOST_PASSWORD', default='pldx uzfv nsel lckc')
+DEFAULT_FROM_EMAIL = EMAIL_HOST_USER

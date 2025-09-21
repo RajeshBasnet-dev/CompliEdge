@@ -5,8 +5,12 @@ from django.http import JsonResponse
 from django.core.paginator import Paginator
 from .models import Risk, RiskCategory, RiskMitigation, RiskReview
 from .forms import RiskForm, RiskMitigationForm, RiskReviewForm
+from permissions.decorators import admin_required, manager_required, auditor_required, employee_required
+from permissions.utils import can_define_risks, can_conduct_audits, can_submit_risk_observations
+from users.models import User
 
 @login_required
+@auditor_required
 def risk_list(request):
     """
     Display list of risks with filtering options
@@ -44,10 +48,13 @@ def risk_list(request):
         'page_obj': page_obj,
         'status_choices': Risk.Status.choices,
         'priority_choices': Risk.Priority.choices,
-        'categories': categories
+        'categories': categories,
+        'can_define_risks': can_define_risks(request.user),
+        'can_conduct_audits': can_conduct_audits(request.user)
     })
 
 @login_required
+@auditor_required
 def risk_detail(request, pk):
     """
     Display risk details with mitigations and reviews
@@ -59,13 +66,16 @@ def risk_detail(request, pk):
     return render(request, 'risk/risk_detail.html', {
         'risk': risk,
         'mitigations': mitigations,
-        'reviews': reviews
+        'reviews': reviews,
+        'can_define_risks': can_define_risks(request.user),
+        'can_conduct_audits': can_conduct_audits(request.user)
     })
 
 @login_required
+@manager_required
 def risk_create(request):
     """
-    Create a new risk
+    Create a new risk (Manager and Admin)
     """
     if request.method == 'POST':
         form = RiskForm(request.POST)
@@ -82,9 +92,10 @@ def risk_create(request):
     return render(request, 'risk/risk_form.html', {'form': form, 'title': 'Create Risk'})
 
 @login_required
+@manager_required
 def risk_edit(request, pk):
     """
-    Edit an existing risk
+    Edit an existing risk (Manager and Admin)
     """
     risk = get_object_or_404(Risk, pk=pk)
     
@@ -104,9 +115,10 @@ def risk_edit(request, pk):
     })
 
 @login_required
+@manager_required
 def mitigation_create(request, risk_pk):
     """
-    Create a mitigation for a risk
+    Create a mitigation for a risk (Manager and Admin)
     """
     risk = get_object_or_404(Risk, pk=risk_pk)
     
@@ -129,9 +141,11 @@ def mitigation_create(request, risk_pk):
     })
 
 @login_required
+@employee_required
 def risk_predict(request):
     """
     AI-assisted risk prediction (simplified implementation)
+    Available to all authenticated users
     """
     # This would be replaced with actual AI/ML logic in a real implementation
     # For now, we'll return sample predictions

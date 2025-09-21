@@ -1,23 +1,34 @@
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
-from .models import User, UserProfile
+from .models import User, UserProfile, Company
 
 class CustomUserCreationForm(UserCreationForm):
     email = forms.EmailField(required=True)
     first_name = forms.CharField(max_length=30, required=True)
     last_name = forms.CharField(max_length=30, required=True)
     phone = forms.CharField(max_length=15, required=False)
+    company_code = forms.CharField(max_length=50, required=True, 
+                                  help_text="Enter your company's unique code")
 
     class Meta:
         model = User
-        fields = ("username", "first_name", "last_name", "email", "phone", "password1", "password2")
+        fields = ("username", "first_name", "last_name", "email", "phone", "company_code", "password1", "password2")
 
+    def clean_company_code(self):
+        company_code = self.cleaned_data.get('company_code')
+        try:
+            company = Company.objects.get(company_code=company_code)
+            return company
+        except Company.DoesNotExist:
+            raise forms.ValidationError("Invalid company code. Please contact your administrator.")
+    
     def save(self, commit=True):
         user = super().save(commit=False)
         user.email = self.cleaned_data["email"]
         user.first_name = self.cleaned_data["first_name"]
         user.last_name = self.cleaned_data["last_name"]
         user.phone = self.cleaned_data["phone"]
+        user.company = self.cleaned_data["company_code"]  # This is now the Company object
         if commit:
             user.save()
         return user

@@ -4,8 +4,11 @@ from django.contrib import messages
 from django.core.paginator import Paginator
 from .models import ComplianceFramework, ComplianceRequirement, ComplianceChecklist, ComplianceAudit
 from .forms import ComplianceChecklistForm, ComplianceAuditForm
+from permissions.decorators import admin_required, manager_required, auditor_required, employee_required
+from permissions.utils import can_manage_compliance_frameworks, can_conduct_audits
 
 @login_required
+@auditor_required
 def framework_list(request):
     """
     Display list of compliance frameworks
@@ -20,6 +23,7 @@ def framework_list(request):
     return render(request, 'compliance/framework_list.html', {'frameworks': frameworks})
 
 @login_required
+@auditor_required
 def framework_detail(request, pk):
     """
     Display framework details with requirements
@@ -34,10 +38,12 @@ def framework_detail(request, pk):
     
     return render(request, 'compliance/framework_detail.html', {
         'framework': framework,
-        'requirements': requirements
+        'requirements': requirements,
+        'can_manage_frameworks': can_manage_compliance_frameworks(request.user)
     })
 
 @login_required
+@auditor_required
 def checklist_list(request):
     """
     Display compliance checklists with filtering options
@@ -70,13 +76,15 @@ def checklist_list(request):
     return render(request, 'compliance/checklist_list.html', {
         'page_obj': page_obj,
         'frameworks': frameworks,
-        'statuses': statuses
+        'statuses': statuses,
+        'can_conduct_audits': can_conduct_audits(request.user)
     })
 
 @login_required
+@manager_required
 def checklist_update(request, pk):
     """
-    Update a compliance checklist item
+    Update a compliance checklist item (Manager and Admin)
     """
     checklist = get_object_or_404(ComplianceChecklist, pk=pk)
     
@@ -95,6 +103,7 @@ def checklist_update(request, pk):
     })
 
 @login_required
+@auditor_required
 def audit_list(request):
     """
     Display list of compliance audits
@@ -120,13 +129,14 @@ def audit_list(request):
     
     return render(request, 'compliance/audit_list.html', {
         'page_obj': page_obj,
-        'frameworks': frameworks
+        'frameworks': frameworks,
+        'can_conduct_audits': can_conduct_audits(request.user)
     })
 
-@login_required
+@admin_required
 def audit_create(request):
     """
-    Create a new compliance audit
+    Create a new compliance audit (Admin only)
     """
     if request.method == 'POST':
         form = ComplianceAuditForm(request.POST)
@@ -142,10 +152,14 @@ def audit_create(request):
     return render(request, 'compliance/audit_form.html', {'form': form, 'title': 'Create Audit'})
 
 @login_required
+@auditor_required
 def audit_detail(request, pk):
     """
     Display audit details
     """
     audit = get_object_or_404(ComplianceAudit, pk=pk)
     
-    return render(request, 'compliance/audit_detail.html', {'audit': audit})
+    return render(request, 'compliance/audit_detail.html', {
+        'audit': audit,
+        'can_conduct_audits': can_conduct_audits(request.user)
+    })

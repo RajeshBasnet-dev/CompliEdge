@@ -1,0 +1,350 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics Dashboard - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <div class="md:flex md:items-center md:justify-between mb-6">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                    Analytics Dashboard
+                </h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    Detailed insights and analytics across all GRC modules.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Key Metrics -->
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
+                            <i class="fas fa-exclamation-triangle text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Overdue Checklists</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ overdue_checklists }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                            <i class="fas fa-file-contract text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Overdue Policies</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ overdue_policies }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+                            <i class="fas fa-chart-line text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Risk Categories</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ risk_categories.count }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+                            <i class="fas fa-tasks text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Frameworks</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ framework_distribution.count }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Charts Section -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
+            <!-- Risk Trend Chart -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Risk Creation Trend (Last 30 Days)</h3>
+                </div>
+                <div class="px-4 py-5 sm:p-6">
+                    <canvas id="riskTrendChart" height="300"></canvas>
+                </div>
+            </div>
+            
+            <!-- Policy Trend Chart -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Policy Creation Trend (Last 30 Days)</h3>
+                </div>
+                <div class="px-4 py-5 sm:p-6">
+                    <canvas id="policyTrendChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Distribution Charts -->
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
+            <!-- Risk Categories Distribution -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Risk Categories Distribution</h3>
+                </div>
+                <div class="px-4 py-5 sm:p-6">
+                    <canvas id="riskCategoriesChart" height="300"></canvas>
+                </div>
+            </div>
+            
+            <!-- Framework Distribution -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h3 class="text-lg leading-6 font-medium text-gray-900">Compliance Framework Distribution</h3>
+                </div>
+                <div class="px-4 py-5 sm:p-6">
+                    <canvas id="frameworkChart" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Top Risk Owners -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+            <div class="px-4 py-5 sm:px-6">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Top Risk Owners</h3>
+            </div>
+            <div class="px-4 py-5 sm:p-6">
+                {% if top_risk_owners %}
+                    <div class="overflow-hidden bg-white shadow sm:rounded-md">
+                        <ul class="divide-y divide-gray-200">
+                            {% for owner in top_risk_owners %}
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="truncate text-sm font-medium text-indigo-600">{{ owner.get_full_name|default:owner.username }}</p>
+                                            <div class="ml-2 flex flex-shrink-0">
+                                                <p class="inline-flex rounded-full bg-indigo-100 px-2 text-xs font-semibold leading-5 text-indigo-800">
+                                                    {{ owner.risk_count }} risks
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-gray-500">
+                                                    <i class="fas fa-user mr-1.5 text-gray-400"></i>
+                                                    {{ owner.role }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-user text-gray-400 text-4xl"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No risk owners found</h3>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Risk Trend Chart
+    const riskTrendCtx = document.getElementById('riskTrendChart').getContext('2d');
+    const riskTrendChart = new Chart(riskTrendCtx, {
+        type: 'line',
+        data: {
+            labels: [
+                {% for item in risk_trend_data %}
+                    '{{ item.date }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Risks Created',
+                data: [
+                    {% for item in risk_trend_data %}
+                        {{ item.count }},
+                    {% endfor %}
+                ],
+                borderColor: '#EF4444',
+                backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+    
+    // Policy Trend Chart
+    const policyTrendCtx = document.getElementById('policyTrendChart').getContext('2d');
+    const policyTrendChart = new Chart(policyTrendCtx, {
+        type: 'line',
+        data: {
+            labels: [
+                {% for item in policy_trend_data %}
+                    '{{ item.date }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Policies Created',
+                data: [
+                    {% for item in policy_trend_data %}
+                        {{ item.count }},
+                    {% endfor %}
+                ],
+                borderColor: '#2563EB',
+                backgroundColor: 'rgba(37, 99, 235, 0.1)',
+                borderWidth: 2,
+                fill: true,
+                tension: 0.4
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+    
+    // Risk Categories Chart
+    const riskCategoriesCtx = document.getElementById('riskCategoriesChart').getContext('2d');
+    const riskCategoriesChart = new Chart(riskCategoriesCtx, {
+        type: 'doughnut',
+        data: {
+            labels: [
+                {% for category in risk_categories %}
+                    '{{ category.name }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                data: [
+                    {% for category in risk_categories %}
+                        {{ category.risk_count }},
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#EF4444',
+                    '#F59E0B',
+                    '#10B981',
+                    '#3B82F6',
+                    '#8B5CF6'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    position: 'bottom',
+                }
+            }
+        }
+    });
+    
+    // Framework Distribution Chart
+    const frameworkCtx = document.getElementById('frameworkChart').getContext('2d');
+    const frameworkChart = new Chart(frameworkCtx, {
+        type: 'bar',
+        data: {
+            labels: [
+                {% for framework in framework_distribution %}
+                    '{{ framework.abbreviation }}',
+                {% endfor %}
+            ],
+            datasets: [{
+                label: 'Checklists',
+                data: [
+                    {% for framework in framework_distribution %}
+                        {{ framework.checklist_count }},
+                    {% endfor %}
+                ],
+                backgroundColor: [
+                    '#10B981',
+                    '#3B82F6',
+                    '#8B5CF6',
+                    '#F59E0B',
+                    '#EF4444'
+                ],
+                borderWidth: 0
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: false
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        stepSize: 1
+                    }
+                }
+            }
+        }
+    });
+</script>
+{% endblock %}

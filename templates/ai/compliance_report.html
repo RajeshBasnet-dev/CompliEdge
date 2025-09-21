@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+
+{% block title %}Compliance Report - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <div class="md:flex md:items-center md:justify-between mb-6">
+            <div class="flex-1 min-w-0">
+                <h2 class="text-2xl font-bold leading-7 text-gray-900 sm:text-3xl sm:truncate">
+                    Automated Compliance Report
+                </h2>
+                <p class="mt-1 text-sm text-gray-500">
+                    System-generated compliance assessment based on current policies and tasks.
+                </p>
+            </div>
+        </div>
+        
+        <!-- Compliance Score Card -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+            <div class="px-4 py-5 sm:p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-lg font-medium text-gray-900">Compliance Score</h3>
+                        <p class="mt-1 text-sm text-gray-500">Overall compliance health of the organization</p>
+                    </div>
+                    <div class="flex items-center">
+                        <div class="relative">
+                            <div class="h-20 w-20">
+                                <svg viewBox="0 0 36 36" class="circular-chart">
+                                    <path class="circle-bg"
+                                        d="M18 2.0845
+                                          a 15.9155 15.9155 0 0 1 0 31.831
+                                          a 15.9155 15.9155 0 0 1 0 -31.831"
+                                    />
+                                    <path class="circle {% if report.compliance_score >= 80 %}text-green-500{% elif report.compliance_score >= 60 %}text-yellow-500{% else %}text-red-500{% endif %}"
+                                        stroke-dasharray="{{ report.compliance_score }}, 100"
+                                        d="M18 2.0845
+                                          a 15.9155 15.9155 0 0 1 0 31.831
+                                          a 15.9155 15.9155 0 0 1 0 -31.831"
+                                    />
+                                    <text x="18" y="20.35" class="percentage">{{ report.compliance_score }}%</text>
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="ml-5">
+                            <div class="text-3xl font-bold text-gray-900">{{ report.compliance_score }}%</div>
+                            <div class="mt-1 text-sm text-gray-500">
+                                {% if report.compliance_score >= 80 %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800">
+                                        Excellent
+                                    </span>
+                                {% elif report.compliance_score >= 60 %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                                        Good
+                                    </span>
+                                {% else %}
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-800">
+                                        Needs Attention
+                                    </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-6">
+                    <div class="flex justify-between text-sm text-gray-500">
+                        <span>Overdue Items</span>
+                        <span>{{ report.total_overdue_items }}</span>
+                    </div>
+                    <div class="mt-1 w-full bg-gray-200 rounded-full h-2">
+                        <div class="bg-indigo-600 h-2 rounded-full" 
+                            style="width: {% if report.total_overdue_items > 0 %}{{ min(report.total_overdue_items * 10, 100) }}{% else %}0{% endif %}%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Overdue Policies -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Overdue Policies</h3>
+                <p class="mt-1 text-sm text-gray-500">Policies that need review or attention</p>
+            </div>
+            <div class="px-4 py-5 sm:px-6">
+                {% if report.overdue_policies %}
+                    <div class="overflow-hidden bg-white shadow sm:rounded-md">
+                        <ul class="divide-y divide-gray-200">
+                            {% for policy_issue in report.overdue_policies %}
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="truncate text-sm font-medium text-indigo-600">{{ policy_issue.policy.title }}</p>
+                                            <div class="ml-2 flex flex-shrink-0">
+                                                <p class="inline-flex rounded-full bg-{{ policy_issue.severity|lower }}-100 px-2 text-xs font-semibold leading-5 text-{{ policy_issue.severity|lower }}-800">
+                                                    {{ policy_issue.severity }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-gray-500">
+                                                    <i class="fas fa-calendar mr-1.5 text-gray-400"></i>
+                                                    {{ policy_issue.days_overdue }} days overdue
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                                <a href="{% url 'governance:policy_detail' policy_issue.policy.id %}" class="font-medium text-indigo-600 hover:text-indigo-500">
+                                                    View Policy
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-file-contract text-gray-400 text-4xl"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No overdue policies</h3>
+                        <p class="mt-1 text-sm text-gray-500">All policies are up to date.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Overdue Checklists -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Overdue Compliance Checklists</h3>
+                <p class="mt-1 text-sm text-gray-500">Compliance tasks that are past due</p>
+            </div>
+            <div class="px-4 py-5 sm:px-6">
+                {% if report.overdue_checklists %}
+                    <div class="overflow-hidden bg-white shadow sm:rounded-md">
+                        <ul class="divide-y divide-gray-200">
+                            {% for checklist_issue in report.overdue_checklists %}
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="truncate text-sm font-medium text-indigo-600">{{ checklist_issue.checklist.task }}</p>
+                                            <div class="ml-2 flex flex-shrink-0">
+                                                <p class="inline-flex rounded-full bg-{{ checklist_issue.severity|lower }}-100 px-2 text-xs font-semibold leading-5 text-{{ checklist_issue.severity|lower }}-800">
+                                                    {{ checklist_issue.severity }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-gray-500">
+                                                    <i class="fas fa-calendar mr-1.5 text-gray-400"></i>
+                                                    {{ checklist_issue.days_overdue }} days overdue
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                                <a href="{% url 'compliance:checklist_list' %}" class="font-medium text-indigo-600 hover:text-indigo-500">
+                                                    View Checklist
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-clipboard-check text-gray-400 text-4xl"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No overdue checklists</h3>
+                        <p class="mt-1 text-sm text-gray-500">All compliance tasks are on track.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <!-- Overdue Audits -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-4 py-5 sm:px-6 border-b border-gray-200">
+                <h3 class="text-lg leading-6 font-medium text-gray-900">Overdue Audits</h3>
+                <p class="mt-1 text-sm text-gray-500">Audits that need to be completed</p>
+            </div>
+            <div class="px-4 py-5 sm:px-6">
+                {% if report.overdue_audits %}
+                    <div class="overflow-hidden bg-white shadow sm:rounded-md">
+                        <ul class="divide-y divide-gray-200">
+                            {% for audit_issue in report.overdue_audits %}
+                                <li>
+                                    <div class="px-4 py-4 sm:px-6">
+                                        <div class="flex items-center justify-between">
+                                            <p class="truncate text-sm font-medium text-indigo-600">{{ audit_issue.audit.name }}</p>
+                                            <div class="ml-2 flex flex-shrink-0">
+                                                <p class="inline-flex rounded-full bg-{{ audit_issue.severity|lower }}-100 px-2 text-xs font-semibold leading-5 text-{{ audit_issue.severity|lower }}-800">
+                                                    {{ audit_issue.severity }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                        <div class="mt-2 sm:flex sm:justify-between">
+                                            <div class="sm:flex">
+                                                <p class="flex items-center text-sm text-gray-500">
+                                                    <i class="fas fa-calendar mr-1.5 text-gray-400"></i>
+                                                    {{ audit_issue.days_overdue }} days overdue
+                                                </p>
+                                            </div>
+                                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                                <a href="{% url 'compliance:audit_detail' audit_issue.audit.id %}" class="font-medium text-indigo-600 hover:text-indigo-500">
+                                                    View Audit
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% else %}
+                    <div class="text-center py-12">
+                        <i class="fas fa-search text-gray-400 text-4xl"></i>
+                        <h3 class="mt-2 text-sm font-medium text-gray-900">No overdue audits</h3>
+                        <p class="mt-1 text-sm text-gray-500">All audits are up to date.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.circular-chart {
+    display: block;
+    margin: 10px auto;
+    max-width: 80%;
+    max-height: 250px;
+}
+
+.circle-bg {
+    fill: none;
+    stroke: #eee;
+    stroke-width: 3.8;
+}
+
+.circle {
+    fill: none;
+    stroke-width: 2.8;
+    stroke-linecap: round;
+    animation: progress 1s ease-out forwards;
+}
+
+@keyframes progress {
+    0% {
+        stroke-dasharray: 0 100;
+    }
+}
+
+.circular-chart.green .circle {
+    stroke: #48bb78;
+}
+
+.circular-chart.yellow .circle {
+    stroke: #ecc94b;
+}
+
+.circular-chart.orange .circle {
+    stroke: #ed8936;
+}
+
+.circular-chart.red .circle {
+    stroke: #e53e3e;
+}
+
+.percentage {
+    fill: #666;
+    font-family: sans-serif;
+    font-size: 0.5em;
+    text-anchor: middle;
+}
+</style>
+{% endblock %}
