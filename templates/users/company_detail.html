@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Company Details - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-4 py-5 sm:px-6">
+                <h1 class="text-2xl font-bold text-gray-900">{{ company.company_name }}</h1>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">Company details and invitation management</p>
+            </div>
+            
+            <div class="border-t border-gray-200">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700">
+                                Company Name
+                            </label>
+                            <div class="mt-1">
+                                <p class="text-lg font-medium text-gray-900">{{ company.company_name }}</p>
+                            </div>
+                        </div>
+                        
+                        <div class="sm:col-span-3">
+                            <label class="block text-sm font-medium text-gray-700">
+                                Company Code
+                            </label>
+                            <div class="mt-1">
+                                <p class="text-lg font-medium text-gray-900">{{ company.company_code }}</p>
+                                <p class="mt-2 text-sm text-gray-500">Share this code with employees who want to join your company</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-8">
+                        <h2 class="text-lg font-medium text-gray-900">Active Invitation Links</h2>
+                        <p class="mt-1 text-sm text-gray-500">These links can be shared with new employees to join your company</p>
+                        
+                        <div class="mt-4">
+                            <form method="post">
+                                {% csrf_token %}
+                                <button type="submit"
+                                    class="inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                    Generate New Invitation Link
+                                </button>
+                            </form>
+                        </div>
+                        
+                        <div class="mt-6">
+                            {% if invitations %}
+                                <div class="overflow-hidden bg-white shadow sm:rounded-md">
+                                    <ul role="list" class="divide-y divide-gray-200">
+                                        {% for invitation in invitations %}
+                                            <li>
+                                                <div class="block hover:bg-gray-50">
+                                                    <div class="px-4 py-4 sm:px-6">
+                                                        <div class="flex items-center justify-between">
+                                                            <p class="truncate text-sm font-medium text-indigo-600">
+                                                                {{ request.build_absolute_uri:invitation.get_absolute_url }}
+                                                            </p>
+                                                            <div class="ml-2 flex flex-shrink-0">
+                                                                <p class="inline-flex rounded-full bg-green-100 px-2 text-xs font-semibold leading-5 text-green-800">
+                                                                    Active
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-2 sm:flex sm:justify-between">
+                                                            <div class="sm:flex">
+                                                                <p class="flex items-center text-sm text-gray-500">
+                                                                    Created: {{ invitation.created_at|date:"M d, Y H:i" }}
+                                                                </p>
+                                                            </div>
+                                                            <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                                                <p>
+                                                                    Expires: {{ invitation.expires_at|date:"M d, Y H:i" }}
+                                                                </p>
+                                                            </div>
+                                                        </div>
+                                                        <div class="mt-2">
+                                                            <a href="{% url 'users:revoke_invitation' invitation.pk %}" 
+                                                               class="text-sm font-medium text-red-600 hover:text-red-500">
+                                                                Revoke Invitation
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            </li>
+                                        {% endfor %}
+                                    </ul>
+                                </div>
+                            {% else %}
+                                <p class="text-sm text-gray-500">No active invitations. Generate one above.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

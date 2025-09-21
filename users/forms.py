@@ -9,10 +9,23 @@ class CustomUserCreationForm(UserCreationForm):
     phone = forms.CharField(max_length=15, required=False)
     company_code = forms.CharField(max_length=50, required=True, 
                                   help_text="Enter your company's unique code")
+    role = forms.ChoiceField(choices=[
+        (User.Role.EMPLOYEE, 'Employee'),
+        (User.Role.MANAGER, 'Manager')
+    ], required=True)
 
     class Meta:
         model = User
-        fields = ("username", "first_name", "last_name", "email", "phone", "company_code", "password1", "password2")
+        fields = ("username", "first_name", "last_name", "email", "phone", "company_code", "role", "password1", "password2")
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # Remove the empty choice if it exists
+        if hasattr(self.fields['role'], 'choices'):
+            self.fields['role'].choices = [
+                (User.Role.EMPLOYEE, 'Employee'),
+                (User.Role.MANAGER, 'Manager')
+            ]
 
     def clean_company_code(self):
         company_code = self.cleaned_data.get('company_code')
@@ -29,6 +42,7 @@ class CustomUserCreationForm(UserCreationForm):
         user.last_name = self.cleaned_data["last_name"]
         user.phone = self.cleaned_data["phone"]
         user.company = self.cleaned_data["company_code"]  # This is now the Company object
+        user.role = self.cleaned_data["role"]
         if commit:
             user.save()
         return user

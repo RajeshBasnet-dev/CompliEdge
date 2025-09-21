@@ -105,9 +105,38 @@
         <div class="form-card w-full max-w-md bg-white rounded-2xl p-8 fade-in">
             <div class="text-center mb-8">
                 <h1 class="text-3xl font-bold text-gray-900">CompliEdge</h1>
-                <h2 class="mt-2 text-2xl font-bold text-gray-800">Create your account</h2>
-                <p class="mt-2 text-gray-600">Join our compliance management platform</p>
+                <h2 class="mt-2 text-2xl font-bold text-gray-800">
+                    {% if invitation %}
+                        Join {{ invitation.company.company_name }}
+                    {% else %}
+                        Create your account
+                    {% endif %}
+                </h2>
+                <p class="mt-2 text-gray-600">
+                    {% if invitation %}
+                        You've been invited to join {{ invitation.company.company_name }}
+                    {% else %}
+                        Join our compliance management platform
+                    {% endif %}
+                </p>
             </div>
+            
+            {% if not invitation %}
+            <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
+                <div class="flex">
+                    <div class="flex-shrink-0">
+                        <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                    <div class="ml-3">
+                        <p class="text-sm text-yellow-700">
+                            <strong>Employee/Manager Instructions:</strong> You must join via a company code or invitation link provided by your Admin. Contact your Admin if you don't have one.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
             
             <form class="space-y-5" method="post" id="registrationForm">
                 {% csrf_token %}
@@ -186,10 +215,17 @@
                         name="company_code" 
                         type="text" 
                         required 
-                        class="input-field w-full px-4 py-3 rounded-lg focus:outline-none" 
+                        {% if invitation %}readonly{% endif %}
+                        class="input-field w-full px-4 py-3 rounded-lg focus:outline-none {% if invitation %}bg-gray-100 cursor-not-allowed{% endif %}" 
                         placeholder="Enter your company code" 
-                        value="{{ form.company_code.value|default:'' }}">
-                    <p class="mt-1 text-sm text-gray-500">{{ form.company_code.help_text }}</p>
+                        value="{% if invitation %}{{ invitation.company.company_code }}{% else %}{{ form.company_code.value|default:'' }}{% endif %}">
+                    <p class="mt-1 text-sm text-gray-500">
+                        {% if invitation %}
+                            This code was automatically filled from your invitation
+                        {% else %}
+                            {{ form.company_code.help_text }}
+                        {% endif %}
+                    </p>
                     {% if form.company_code.errors %}
                         <p class="mt-1 text-sm text-red-600">{{ form.company_code.errors }}</p>
                     {% endif %}
@@ -204,8 +240,8 @@
                         class="input-field w-full px-4 py-3 rounded-lg focus:outline-none">
                         <option value="EMPLOYEE">Employee</option>
                         <option value="MANAGER">Manager</option>
-                        <option value="ADMIN">Admin</option>
                     </select>
+                    <p class="mt-1 text-sm text-gray-500">Admins create companies and cannot be selected during registration</p>
                 </div>
                 
                 <!-- Password -->
@@ -293,7 +329,11 @@
                     <button 
                         type="submit" 
                         class="btn-primary w-full flex justify-center py-3 px-4 border border-transparent rounded-lg shadow-sm text-sm font-medium text-white focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500">
-                        Create Account
+                        {% if invitation %}
+                            Join {{ invitation.company.company_name }}
+                        {% else %}
+                            Create Account
+                        {% endif %}
                     </button>
                 </div>
             </form>

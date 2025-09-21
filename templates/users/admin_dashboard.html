@@ -1,0 +1,242 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+    <div class="px-4 py-6 sm:px-0">
+        <div class="flex justify-between items-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
+            <div class="flex space-x-4">
+                <a href="{% url 'users:create_company' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                    <i class="fas fa-plus mr-2"></i>Create Organization
+                </a>
+                <a href="{% url 'users:user_create' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
+                    <i class="fas fa-user-plus mr-2"></i>Create User
+                </a>
+            </div>
+        </div>
+        
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-8">
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-indigo-500 rounded-md p-3">
+                            <i class="fas fa-users text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Total Users</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_users }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-green-500 rounded-md p-3">
+                            <i class="fas fa-building text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Organizations</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_companies }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-yellow-500 rounded-md p-3">
+                            <i class="fas fa-link text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Active Invitations</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">{{ total_active_invitations }}</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="bg-white overflow-hidden shadow rounded-lg">
+                <div class="px-4 py-5 sm:p-6">
+                    <div class="flex items-center">
+                        <div class="flex-shrink-0 bg-blue-500 rounded-md p-3">
+                            <i class="fas fa-user-shield text-white text-xl"></i>
+                        </div>
+                        <div class="ml-5 w-0 flex-1">
+                            <dl>
+                                <dt class="text-sm font-medium text-gray-500 truncate">Admin Actions</dt>
+                                <dd class="flex items-baseline">
+                                    <div class="text-2xl font-semibold text-gray-900">4</div>
+                                </dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Activity -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Recent Users -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h2 class="text-lg leading-6 font-medium text-gray-900">Recent Users</h2>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">Latest user registrations</p>
+                </div>
+                <div class="border-t border-gray-200">
+                    <ul class="divide-y divide-gray-200">
+                        {% for user in recent_users %}
+                        <li>
+                            <a href="{% url 'users:user_detail' user.pk %}" class="block hover:bg-gray-50">
+                                <div class="px-4 py-4 sm:px-6">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm font-medium text-indigo-600 truncate">{{ user.get_full_name|default:user.username }}</p>
+                                        <div class="ml-2 flex-shrink-0 flex">
+                                            <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-{{ user.role|lower }}-100 text-{{ user.role|lower }}-800">
+                                                {{ user.get_role_display }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 sm:flex sm:justify-between">
+                                        <div class="sm:flex">
+                                            <p class="flex items-center text-sm text-gray-500">
+                                                <i class="fas fa-envelope mr-1.5 text-gray-400"></i>
+                                                {{ user.email }}
+                                            </p>
+                                        </div>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                            <i class="fas fa-calendar mr-1.5 text-gray-400"></i>
+                                            <p>
+                                                Joined on {{ user.date_joined|date:"M d, Y" }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li class="px-4 py-4 sm:px-6">
+                            <p class="text-sm text-gray-500">No users found.</p>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Recent Organizations -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h2 class="text-lg leading-6 font-medium text-gray-900">Recent Organizations</h2>
+                    <p class="mt-1 max-w-2xl text-sm text-gray-500">Latest created organizations</p>
+                </div>
+                <div class="border-t border-gray-200">
+                    <ul class="divide-y divide-gray-200">
+                        {% for company in recent_companies %}
+                        <li>
+                            <a href="{% url 'users:company_detail' company.pk %}" class="block hover:bg-gray-50">
+                                <div class="px-4 py-4 sm:px-6">
+                                    <div class="flex items-center justify-between">
+                                        <p class="text-sm font-medium text-indigo-600 truncate">{{ company.company_name }}</p>
+                                        <div class="ml-2 flex-shrink-0 flex">
+                                            <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                                {{ company.company_code }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                    <div class="mt-2 sm:flex sm:justify-between">
+                                        <div class="sm:flex">
+                                            <p class="flex items-center text-sm text-gray-500">
+                                                <i class="fas fa-users mr-1.5 text-gray-400"></i>
+                                                {{ company.employees.count }} employees
+                                            </p>
+                                        </div>
+                                        <div class="mt-2 flex items-center text-sm text-gray-500 sm:mt-0">
+                                            <i class="fas fa-calendar mr-1.5 text-gray-400"></i>
+                                            <p>
+                                                Created on {{ company.created_at|date:"M d, Y" }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </a>
+                        </li>
+                        {% empty %}
+                        <li class="px-4 py-4 sm:px-6">
+                            <p class="text-sm text-gray-500">No organizations found.</p>
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Admin Actions -->
+        <div class="mt-8 bg-white shadow overflow-hidden sm:rounded-lg">
+            <div class="px-4 py-5 sm:px-6">
+                <h2 class="text-lg leading-6 font-medium text-gray-900">Admin Actions</h2>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">Manage your CompliEdge system</p>
+            </div>
+            <div class="border-t border-gray-200">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 p-6">
+                    <a href="{% url 'users:create_company' %}" class="block">
+                        <div class="bg-indigo-50 rounded-lg p-6 text-center hover:bg-indigo-100 transition duration-150 ease-in-out">
+                            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-indigo-500 text-white">
+                                <i class="fas fa-building text-xl"></i>
+                            </div>
+                            <h3 class="mt-4 text-lg font-medium text-gray-900">Create Organization</h3>
+                            <p class="mt-2 text-sm text-gray-500">Add new organizations to the system</p>
+                        </div>
+                    </a>
+                    
+                    <a href="{% url 'users:user_list' %}" class="block">
+                        <div class="bg-green-50 rounded-lg p-6 text-center hover:bg-green-100 transition duration-150 ease-in-out">
+                            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-green-500 text-white">
+                                <i class="fas fa-users text-xl"></i>
+                            </div>
+                            <h3 class="mt-4 text-lg font-medium text-gray-900">Manage Users</h3>
+                            <p class="mt-2 text-sm text-gray-500">View, edit, and manage all users</p>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="block">
+                        <div class="bg-yellow-50 rounded-lg p-6 text-center hover:bg-yellow-100 transition duration-150 ease-in-out">
+                            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-yellow-500 text-white">
+                                <i class="fas fa-cog text-xl"></i>
+                            </div>
+                            <h3 class="mt-4 text-lg font-medium text-gray-900">System Settings</h3>
+                            <p class="mt-2 text-sm text-gray-500">Configure system-wide settings</p>
+                        </div>
+                    </a>
+                    
+                    <a href="#" class="block">
+                        <div class="bg-blue-50 rounded-lg p-6 text-center hover:bg-blue-100 transition duration-150 ease-in-out">
+                            <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-md bg-blue-500 text-white">
+                                <i class="fas fa-shield-alt text-xl"></i>
+                            </div>
+                            <h3 class="mt-4 text-lg font-medium text-gray-900">Security</h3>
+                            <p class="mt-2 text-sm text-gray-500">Manage security tokens and policies</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

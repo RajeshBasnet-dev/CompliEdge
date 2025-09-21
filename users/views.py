@@ -1,13 +1,15 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.views import LoginView, LogoutView
+from django.contrib.auth.views import LoginView, LogoutView, PasswordResetView
 from django.contrib import messages
 from django.urls import reverse_lazy
 from django.core.exceptions import ObjectDoesNotExist
+from django.utils.decorators import method_decorator
+from django.contrib.auth import get_user_model
 from .forms import CustomUserCreationForm, UserProfileForm
-from .models import User, UserProfile, Company
-from permissions.decorators import admin_required, manager_required, auditor_required, employee_required
+from .models import User, UserProfile, Company, Invitation
+from permissions.decorators import admin_required
 from permissions.utils import can_manage_users
 
 class CustomLoginView(LoginView):
@@ -18,7 +20,47 @@ class CustomLoginView(LoginView):
     def get_success_url(self):
         return reverse_lazy('dashboard:home')
 
+class AdminLoginView(LoginView):
+    template_name = 'users/admin_login.html'
+    redirect_authenticated_user = True
+    
+    def form_valid(self, form):
+        # Get the user
+        user = form.get_user()
+        
+        # Check if the user is an admin
+        if user.role != User.Role.ADMIN:
+            # Add an error message
+            form.add_error(None, "Only admin users can access this portal.")
+            return self.form_invalid(form)
+        
+        # If the user is an admin, proceed with login
+        return super().form_valid(form)
+    
+    def get_success_url(self):
+        return reverse_lazy('users:admin_dashboard')
+
+class CustomPasswordResetView(PasswordResetView):
+    template_name = 'users/password_reset.html'
+    email_template_name = 'registration/password_reset_email.txt'
+    subject_template_name = 'registration/password_reset_subject.txt'
+    html_email_template_name = 'registration/password_reset_email.html'
+    success_url = reverse_lazy('users:password_reset_done')
+
 def register(request):
+    # Check if the user is trying to register via invitation link
+    invitation_token = request.GET.get('invitation_token')
+    invitation = None
+    
+    if invitation_token:
+        try:
+            invitation = Invitation.objects.get(token=invitation_token)
+            if not invitation.is_valid():
+                messages.error(request, 'This invitation link has expired or is no longer valid.')
+                invitation = None
+        except Invitation.DoesNotExist:
+            messages.error(request, 'Invalid invitation link.')
+    
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
         if form.is_valid():
@@ -28,8 +70,31 @@ def register(request):
             login(request, user)
             return redirect('dashboard:home')
     else:
-        form = CustomUserCreationForm()
-    return render(request, 'users/register.html', {'form': form})
+        # Pre-fill company code if registering via invitation
+        initial_data = {}
+        if invitation:
+            initial_data['company_code'] = invitation.company.company_code
+        form = CustomUserCreationForm(initial=initial_data)
+    
+    return render(request, 'users/register.html', {
+        'form': form,
+        'invitation': invitation
+    })
+
+def accept_invitation(request, token):
+    """Accept an invitation link"""
+    try:
+        invitation = Invitation.objects.get(token=token)
+    except Invitation.DoesNotExist:
+        messages.error(request, 'Invalid invitation link.')
+        return redirect('users:register')
+    
+    if not invitation.is_valid():
+        messages.error(request, 'This invitation link has expired or is no longer valid.')
+        return redirect('users:register')
+    
+    # Redirect to registration page with invitation token
+    return redirect(f"{reverse_lazy('users:register')}?invitation_token={token}")
 
 @login_required
 def profile(request):
@@ -152,26 +217,86 @@ def create_company(request):
     """
     if request.method == 'POST':
         company_name = request.POST.get('company_name')
-        company_code = request.POST.get('company_code')
         
-        if company_name and company_code:
+        if company_name:
             try:
                 company = Company.objects.create(
                     company_name=company_name,
-                    company_code=company_code,
                     created_by=request.user
                 )
-                messages.success(request, f'Company {company_name} created successfully with code: {company_code}')
+                # Generate an invitation link for the new company
+                invitation_link = company.generate_invitation_link()
+                messages.success(request, f'Company {company_name} created successfully with code: {company.company_code}')
+                messages.info(request, f'Invitation link: {request.build_absolute_uri(invitation_link)}')
             except Exception as e:
                 messages.error(request, f'Error creating company: {str(e)}')
         else:
-            messages.error(request, 'Please provide both company name and code.')
+            messages.error(request, 'Please provide a company name.')
         
         return redirect('users:create_company')
     
     # Generate a list of existing companies
     companies = Company.objects.all()
     return render(request, 'users/create_company.html', {'companies': companies})
+
+@admin_required
+def company_detail(request, pk):
+    """
+    View company details and generate invitation links (Admin only)
+    """
+    company = get_object_or_404(Company, pk=pk)
+    
+    # Get active invitations for this company
+    invitations = company.invitations.filter(is_active=True).order_by('-created_at')
+    
+    if request.method == 'POST':
+        # Generate a new invitation link
+        invitation = Invitation.objects.create(company=company)
+        invitation_link = request.build_absolute_uri(invitation.get_absolute_url())
+        messages.success(request, f'New invitation link generated: {invitation_link}')
+        return redirect('users:company_detail', pk=company.pk)
+    
+    return render(request, 'users/company_detail.html', {
+        'company': company,
+        'invitations': invitations
+    })
+
+@admin_required
+def revoke_invitation(request, pk):
+    """
+    Revoke an invitation (Admin only)
+    """
+    invitation = get_object_or_404(Invitation, pk=pk)
+    invitation.is_active = False
+    invitation.save()
+    messages.success(request, 'Invitation has been revoked.')
+    return redirect('users:company_detail', pk=invitation.company.pk)
+
+@admin_required
+def admin_dashboard(request):
+    """
+    Admin dashboard with full system access
+    """
+    # Get system statistics
+    total_users = User.objects.count()
+    total_companies = Company.objects.count()
+    total_active_invitations = Invitation.objects.filter(is_active=True).count()
+    
+    # Get recent users
+    recent_users = User.objects.order_by('-date_joined')[:5]
+    
+    # Get recent companies
+    recent_companies = Company.objects.order_by('-created_at')[:5]
+    
+    context = {
+        'total_users': total_users,
+        'total_companies': total_companies,
+        'total_active_invitations': total_active_invitations,
+        'recent_users': recent_users,
+        'recent_companies': recent_companies,
+    }
+    
+    return render(request, 'users/admin_dashboard.html', context)
 
 @login_required
 def delete_account(request):

@@ -8,7 +8,7 @@
         <div class="bg-white shadow overflow-hidden sm:rounded-lg">
             <div class="px-4 py-5 sm:px-6">
                 <h1 class="text-2xl font-bold text-gray-900">Create New Company</h1>
-                <p class="mt-1 max-w-2xl text-sm text-gray-500">Create a new company and generate a unique company code</p>
+                <p class="mt-1 max-w-2xl text-sm text-gray-500">As an Admin, you can create a new company and generate unique codes for employee onboarding</p>
             </div>
             
             <div class="border-t border-gray-200">
@@ -16,7 +16,24 @@
                     <form method="post">
                         {% csrf_token %}
                         <div class="grid grid-cols-1 gap-y-6 gap-x-4 sm:grid-cols-6">
-                            <div class="sm:col-span-3">
+                            <div class="sm:col-span-6">
+                                <div class="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">
+                                    <div class="flex">
+                                        <div class="flex-shrink-0">
+                                            <svg class="h-5 w-5 text-blue-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                                <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                                            </svg>
+                                        </div>
+                                        <div class="ml-3">
+                                            <p class="text-sm text-blue-700">
+                                                <strong>Admin Instructions:</strong> Create a company by providing its name. The system will automatically generate a unique company code and invitation link for employee onboarding.
+                                            </p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="sm:col-span-6">
                                 <label for="company_name" class="block text-sm font-medium text-gray-700">
                                     Company Name
                                 </label>
@@ -24,17 +41,6 @@
                                     <input type="text" name="company_name" id="company_name" required
                                         class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md">
                                 </div>
-                            </div>
-                            
-                            <div class="sm:col-span-3">
-                                <label for="company_code" class="block text-sm font-medium text-gray-700">
-                                    Company Code
-                                </label>
-                                <div class="mt-1">
-                                    <input type="text" name="company_code" id="company_code" required
-                                        class="shadow-sm focus:ring-indigo-500 focus:border-indigo-500 block w-full sm:text-sm border-gray-300 rounded-md">
-                                </div>
-                                <p class="mt-2 text-sm text-gray-500">This unique code will be used by employees to join the company</p>
                             </div>
                         </div>
                         
@@ -84,6 +90,12 @@
                                                             Created on {{ company.created_at|date:"M d, Y" }}
                                                         </p>
                                                     </div>
+                                                </div>
+                                                <div class="mt-2">
+                                                    <a href="{% url 'users:company_detail' company.pk %}" 
+                                                       class="text-sm font-medium text-indigo-600 hover:text-indigo-500">
+                                                        Manage Company & Invitations
+                                                    </a>
                                                 </div>
                                             </div>
                                         </div>

@@ -2,6 +2,8 @@ from django.contrib.auth.models import AbstractUser
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from django.utils import timezone
+from django.utils.crypto import get_random_string
+from datetime import timedelta
 
 class User(AbstractUser):
     """
@@ -37,15 +39,71 @@ class Company(models.Model):
     Company model for multi-tenant functionality
     """
     company_name = models.CharField(max_length=200, unique=True)
-    company_code = models.CharField(max_length=50, unique=True)
+    company_code = models.CharField(max_length=50, unique=True, blank=True)
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_companies')
     created_at = models.DateTimeField(default=timezone.now)
     
     class Meta:
         verbose_name_plural = "Companies"
     
+    def save(self, *args, **kwargs):
+        if not self.company_code:
+            # Generate a unique company code
+            self.company_code = self.generate_unique_company_code()
+        super().save(*args, **kwargs)
+    
+    def generate_unique_company_code(self):
+        """Generate a unique company code"""
+        while True:
+            code = get_random_string(8, 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+            if not Company.objects.filter(company_code=code).exists():
+                return code
+    
+    def generate_invitation_link(self):
+        """Generate a new invitation for this company"""
+        invitation = Invitation.objects.create(company=self)
+        return invitation.get_absolute_url()
+    
     def __str__(self):
         return f"{self.company_name} ({self.company_code})"
+
+class Invitation(models.Model):
+    """Model for company invitations with expiration"""
+    company = models.ForeignKey(Company, on_delete=models.CASCADE, related_name='invitations')
+    token = models.CharField(max_length=50, unique=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    expires_at = models.DateTimeField()
+    is_active = models.BooleanField(default=True)
+    
+    def save(self, *args, **kwargs):
+        if not self.token:
+            # Generate a unique token
+            self.token = self.generate_unique_token()
+        
+        if not self.expires_at:
+            # Set expiration to 7 days from now
+            self.expires_at = timezone.now() + timedelta(days=7)
+        
+        super().save(*args, **kwargs)
+    
+    def generate_unique_token(self):
+        """Generate a unique token"""
+        while True:
+            token = get_random_string(32, 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789')
+            if not Invitation.objects.filter(token=token).exists():
+                return token
+    
+    def is_valid(self):
+        """Check if invitation is still valid"""
+        return self.is_active and timezone.now() < self.expires_at
+    
+    def get_absolute_url(self):
+        """Get the invitation URL"""
+        from django.urls import reverse
+        return reverse('users:accept_invitation', kwargs={'token': self.token})
+    
+    def __str__(self):
+        return f"Invitation for {self.company.company_name} ({self.token})"
 
 class UserProfile(models.Model):
     """

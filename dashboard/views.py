@@ -8,6 +8,8 @@ from governance.models import Policy
 from risk.models import Risk, RiskCategory
 from compliance.models import ComplianceChecklist, ComplianceAudit, ComplianceFramework
 from permissions.decorators import admin_required, manager_required, auditor_required, employee_required
+from ai.risk_predictor import RiskPredictor
+from ai.compliance_checker import ComplianceChecker
 
 @login_required
 def home(request):
@@ -35,6 +37,11 @@ def home(request):
     checklists_by_status = ComplianceChecklist.objects.values('status').annotate(count=Count('status'))
     total_audits = ComplianceAudit.objects.count()
     
+    # AI Predictions and Suggestions
+    ai_predictions = RiskPredictor.predict_risks()
+    ai_compliance_risks = RiskPredictor.predict_policy_compliance_risks()
+    ai_suggestions = RiskPredictor.get_ai_suggestions(request.user)
+    
     context = {
         'total_users': total_users,
         'users_by_role': users_by_role,
@@ -46,6 +53,9 @@ def home(request):
         'total_checklists': total_checklists,
         'checklists_by_status': checklists_by_status,
         'total_audits': total_audits,
+        'ai_predictions': ai_predictions[:3],  # Show top 3 predictions
+        'ai_compliance_risks': ai_compliance_risks[:3],  # Show top 3 compliance risks
+        'ai_suggestions': ai_suggestions[:3]  # Show top 3 suggestions
     }
     
     return render(request, 'dashboard/home.html', context)
