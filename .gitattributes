@@ -9,3 +9,5 @@
 
 # Python files are counted normally (so Python will dominate)
 *.py linguist-language=Python
+* text=auto
+*.py text eol=lf
