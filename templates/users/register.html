@@ -231,6 +231,25 @@
                     {% endif %}
                 </div>
                 
+                <!-- Team Code (Required for non-admins) -->
+                <div>
+                    <label for="id_team_code" class="block text-sm font-medium text-gray-700 mb-1">Team Code</label>
+                    <input 
+                        id="id_team_code" 
+                        name="team_code" 
+                        type="text" 
+                        required 
+                        class="input-field w-full px-4 py-3 rounded-lg focus:outline-none" 
+                        placeholder="Enter the team code from your Admin"
+                        value="{{ form.team_code.value|default:'' }}">
+                    <p class="mt-1 text-sm text-gray-500">
+                        Team code is required for registration. Ask your Admin.
+                    </p>
+                    {% if form.team_code.errors %}
+                        <p class="mt-1 text-sm text-red-600">{{ form.team_code.errors }}</p>
+                    {% endif %}
+                </div>
+                
                 <!-- Role Selection -->
                 <div>
                     <label for="id_role" class="block text-sm font-medium text-gray-700 mb-1">Role</label>

@@ -117,3 +117,46 @@ class UserProfile(models.Model):
     
     def __str__(self):
         return f"{self.user.username}'s Profile"
+
+
+class Team(models.Model):
+    """
+    Team inside a Company with unique join code
+    """
+    company = models.ForeignKey('Company', on_delete=models.CASCADE, related_name='teams')
+    name = models.CharField(max_length=150)
+    description = models.TextField(blank=True)
+    join_code = models.CharField(max_length=10, unique=True, blank=True)
+    created_at = models.DateTimeField(default=timezone.now)
+    created_by = models.ForeignKey('User', on_delete=models.SET_NULL, null=True, blank=True, related_name='created_teams')
+
+    class Meta:
+        unique_together = ('company', 'name')
+
+    def save(self, *args, **kwargs):
+        if not self.join_code:
+            self.join_code = self.generate_unique_join_code()
+        super().save(*args, **kwargs)
+
+    def generate_unique_join_code(self):
+        while True:
+            code = get_random_string(6, 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789')
+            if not Team.objects.filter(join_code=code).exists():
+                return code
+
+    def __str__(self):
+        return f"{self.name} - {self.company.company_name}"
+
+
+class TeamMembership(models.Model):
+    """Users membership in a team"""
+    user = models.ForeignKey('User', on_delete=models.CASCADE, related_name='team_memberships')
+    team = models.ForeignKey('Team', on_delete=models.CASCADE, related_name='memberships')
+    joined_at = models.DateTimeField(default=timezone.now)
+    is_owner = models.BooleanField(default=False)
+
+    class Meta:
+        unique_together = ('user', 'team')
+
+    def __str__(self):
+        return f"{self.user.username} -> {self.team.name}"

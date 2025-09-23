@@ -9,6 +9,7 @@ from .risk_predictor import RiskPredictor
 from .compliance_checker import ComplianceChecker
 from .models import ChatMessage, AISuggestion
 from users.models import User
+from .llm import generate_llm_response
 from risk.models import Risk, RiskCategory
 from governance.models import Policy
 from compliance.models import ComplianceChecklist, ComplianceAudit
@@ -160,9 +161,16 @@ class ChatbotView(View):
         """
         Generate AI response based on user message and context
         """
-        # This is a simplified implementation using rule-based logic
-        # In a real implementation, this would connect to an LLM
-        
+        # Try free LLM first (if configured). Fallback to rules.
+        system = (
+            "You are CompliEdge AI assistant for a GRC platform. Be concise, cite app sections "
+            "(Governance/Policies, Risk, Compliance) and suggest next actions."
+        )
+        llm_answer = generate_llm_response(message, system=system, max_tokens=200)
+        if llm_answer:
+            return llm_answer
+
+        # Rule-based fallback
         message_lower = message.lower()
         
         # Handle greetings
@@ -209,6 +217,55 @@ class ChatbotView(View):
         return ("I'm your CompliEdge AI assistant. I can help you with governance, risk, and compliance questions. "
                "Try asking about policies, risks, or compliance items. For example: "
                "'What are our active policies?', 'Are there any open risks?', or 'Do we have any overdue compliance items?'")
+
+
+@login_required
+def ai_insights(request):
+    """
+    Summarize current risks, policies, and compliance with LLM; fallback to rule-based summary.
+    """
+    # Gather key context
+    policies_active = Policy.objects.filter(status='ACTIVE')[:10]
+    risks_open = Risk.objects.filter(status__in=['OPEN', 'IN_PROGRESS'])[:10]
+    overdue_checklists = ComplianceChecklist.objects.filter(
+        status__in=['TODO', 'IN_PROGRESS'],
+        due_date__lt=timezone.now().date()
+    )
+
+    context_text = [
+        f"Active policies: {', '.join(p.title for p in policies_active)}" if policies_active else "No active policies",
+        f"Open risks: {', '.join(r.title for r in risks_open)}" if risks_open else "No open risks",
+        f"Overdue compliance items: {overdue_checklists.count()}"
+    ]
+    prompt = (
+        "Provide an executive GRC summary with 3 bullet insights and 3 recommended actions based on: "
+        + " | ".join(context_text)
+    )
+
+    llm_summary = generate_llm_response(
+        prompt,
+        system=(
+            "You summarize GRC posture for executives. Use short bullets (<=15 words). "
+            "Be action-oriented and specific."
+        ),
+        max_tokens=220,
+    )
+
+    if not llm_summary:
+        # Fallback concise summary
+        insights = [
+            "Policy coverage in place; review update cadence quarterly.",
+            "Open risks require prioritization by impact and likelihood.",
+            f"{overdue_checklists.count()} compliance items overdue; assign owners and due dates.",
+        ]
+        actions = [
+            "Run quarterly policy reviews and approvals.",
+            "Triage risks, assign owners, and set mitigation deadlines.",
+            "Clear overdue compliance tasks; enable reminders and escalations.",
+        ]
+        llm_summary = "- " + "\n- ".join(insights) + "\n\nActions:\n- " + "\n- ".join(actions)
+
+    return render(request, 'ai/insights.html', { 'summary': llm_summary })
 
 @login_required
 def get_chat_history(request):

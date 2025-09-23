@@ -11,4 +11,5 @@ urlpatterns = [
     path('chatbot/', views.ChatbotView.as_view(), name='chatbot'),
     path('api/chatbot/', views.ChatbotView.as_view(), name='api_chatbot'),
     path('api/chat-history/', views.get_chat_history, name='chat_history'),
+    path('insights/', views.ai_insights, name='insights'),
 ]

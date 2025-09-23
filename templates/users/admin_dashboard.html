@@ -5,12 +5,18 @@
 {% block content %}
 <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
     <div class="px-4 py-6 sm:px-0">
-        <div class="flex justify-between items-center mb-6">
+            <div class="flex justify-between items-center mb-6">
             <h1 class="text-3xl font-bold text-gray-900">Admin Dashboard</h1>
             <div class="flex space-x-4">
                 <a href="{% url 'users:create_company' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
                     <i class="fas fa-plus mr-2"></i>Create Organization
                 </a>
+                    <a href="{% url 'users:team_list' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-purple-600 hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-purple-500">
+                        <i class="fas fa-users mr-2"></i>Manage Teams
+                    </a>
+                    <a href="{% url 'users:join_team' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-gray-700 hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-gray-600">
+                        <i class="fas fa-link mr-2"></i>Join Team
+                    </a>
                 <a href="{% url 'users:user_create' %}" class="inline-flex items-center px-4 py-2 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
                     <i class="fas fa-user-plus mr-2"></i>Create User
                 </a>

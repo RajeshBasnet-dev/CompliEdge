@@ -7,10 +7,11 @@ from django.urls import reverse_lazy
 from django.core.exceptions import ObjectDoesNotExist
 from django.utils.decorators import method_decorator
 from django.contrib.auth import get_user_model
-from .forms import CustomUserCreationForm, UserProfileForm
-from .models import User, UserProfile, Company, Invitation
+from .forms import CustomUserCreationForm, UserProfileForm, TeamForm, JoinTeamForm, AdminRegistrationForm
+from .models import User, UserProfile, Company, Invitation, Team, TeamMembership
 from permissions.decorators import admin_required
 from permissions.utils import can_manage_users
+from django.conf import settings
 
 class CustomLoginView(LoginView):
     template_name = 'users/login.html'
@@ -85,6 +86,23 @@ def register(request):
         'form': form,
         'invitation': invitation
     })
+
+
+def admin_register(request):
+    if request.method == 'POST':
+        form = AdminRegistrationForm(request.POST)
+        if form.is_valid():
+            code = form.cleaned_data.get('secret_code')
+            if code != settings.ADMIN_REGISTRATION_CODE:
+                messages.error(request, 'Invalid admin registration code.')
+            else:
+                user = form.save()
+                login(request, user)
+                messages.success(request, 'Admin account created successfully!')
+                return redirect('users:admin_dashboard')
+    else:
+        form = AdminRegistrationForm()
+    return render(request, 'users/admin_register.html', { 'form': form })
 
 def accept_invitation(request, token):
     """Accept an invitation link"""
@@ -321,3 +339,124 @@ def delete_account(request):
             return redirect('users:profile')
     
     return render(request, 'users/delete_account.html')
+
+
+@admin_required
+def team_list(request):
+    teams = Team.objects.filter(company__isnull=False)
+    if request.user.company:
+        teams = teams.filter(company=request.user.company)
+    return render(request, 'users/team_list.html', { 'teams': teams })
+
+
+@admin_required
+def team_create(request):
+    if request.method == 'POST':
+        form = TeamForm(request.POST)
+        if form.is_valid():
+            team = form.save(commit=False)
+            team.company = request.user.company
+            team.created_by = request.user
+            team.save()
+            TeamMembership.objects.create(user=request.user, team=team, is_owner=True)
+            messages.success(request, 'Team created successfully')
+            return redirect('users:team_detail', pk=team.pk)
+    else:
+        form = TeamForm()
+    return render(request, 'users/team_form.html', { 'form': form })
+
+
+@admin_required
+def team_detail(request, pk):
+    team = get_object_or_404(Team, pk=pk)
+    if request.user.company and team.company != request.user.company:
+        messages.error(request, 'You do not have access to this team.')
+        return redirect('users:team_list')
+    members = User.objects.filter(team_memberships__team=team)
+    # Users in same company not yet members (for assignment)
+    available_users = User.objects.none()
+    if request.user.role == User.Role.ADMIN and request.user.company:
+        available_users = User.objects.filter(company=request.user.company).exclude(team_memberships__team=team)
+    return render(request, 'users/team_detail.html', {
+        'team': team,
+        'members': members,
+        'available_users': available_users,
+    })
+
+
+@admin_required
+def team_add_member(request, pk, user_id):
+    team = get_object_or_404(Team, pk=pk)
+    user = get_object_or_404(User, pk=user_id)
+    if request.user.company and (team.company != request.user.company or user.company != request.user.company):
+        messages.error(request, 'Cross-company access denied.')
+        return redirect('users:team_detail', pk=pk)
+    TeamMembership.objects.get_or_create(user=user, team=team)
+    messages.success(request, 'Member added to team.')
+    return redirect('users:team_detail', pk=pk)
+
+
+@admin_required
+def team_remove_member(request, pk, user_id):
+    team = get_object_or_404(Team, pk=pk)
+    user = get_object_or_404(User, pk=user_id)
+    TeamMembership.objects.filter(user=user, team=team).delete()
+    messages.success(request, 'Member removed from team.')
+    return redirect('users:team_detail', pk=pk)
+
+
+@admin_required
+def team_regenerate_code(request, pk):
+    team = get_object_or_404(Team, pk=pk)
+    if request.user.company and team.company != request.user.company:
+        messages.error(request, 'You do not have access to this team.')
+        return redirect('users:team_list')
+    team.join_code = ''
+    team.save()
+    messages.success(request, f'New team code generated: {team.join_code}')
+    return redirect('users:team_detail', pk=pk)
+
+
+@admin_required
+def team_add_member_post(request, pk):
+    """Assign a user to a team via POST (admin only)."""
+    team = get_object_or_404(Team, pk=pk)
+    if request.method != 'POST':
+        return redirect('users:team_detail', pk=pk)
+    user_id = request.POST.get('user_id')
+    if not user_id:
+        messages.error(request, 'Please select a user to add.')
+        return redirect('users:team_detail', pk=pk)
+    user = get_object_or_404(User, pk=user_id)
+    if request.user.company and (team.company != request.user.company or user.company != request.user.company):
+        messages.error(request, 'Cross-company access denied.')
+        return redirect('users:team_detail', pk=pk)
+    TeamMembership.objects.get_or_create(user=user, team=team)
+    messages.success(request, 'Member added to team.')
+    return redirect('users:team_detail', pk=pk)
+
+
+@login_required
+def join_team(request):
+    if request.method == 'POST':
+        form = JoinTeamForm(request.POST)
+        if form.is_valid():
+            code = form.cleaned_data['join_code']
+            try:
+                team = Team.objects.get(join_code=code)
+            except Team.DoesNotExist:
+                messages.error(request, 'Invalid team code.')
+                return redirect('users:join_team')
+            if request.user.company and team.company != request.user.company:
+                messages.error(request, 'Team belongs to a different company.')
+                return redirect('users:join_team')
+            # Align user's company if empty and safe to do so
+            if request.user.company is None:
+                request.user.company = team.company
+                request.user.save()
+            TeamMembership.objects.get_or_create(user=request.user, team=team)
+            messages.success(request, f'Joined team {team.name}.')
+            return redirect('users:team_detail', pk=team.pk)
+    else:
+        form = JoinTeamForm()
+    return render(request, 'users/join_team.html', { 'form': form })

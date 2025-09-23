@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Team Detail - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-5xl mx-auto py-6 sm:px-6 lg:px-8">
+  <div class="flex justify-between items-center mb-6">
+    <div>
+      <h1 class="text-2xl font-bold">{{ team.name }}</h1>
+      <p class="text-sm text-gray-500">Join Code: <span class="font-mono">{{ team.join_code }}</span></p>
+    </div>
+    <a href="{% url 'users:team_regenerate_code' team.pk %}" class="px-3 py-2 bg-yellow-600 text-white rounded">Regenerate Code</a>
+  </div>
+
+  <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h2 class="text-lg font-medium text-gray-900">Members</h2>
+    </div>
+    <ul class="divide-y divide-gray-200">
+      {% for m in members %}
+      <li class="px-4 py-4 sm:px-6 flex justify-between">
+        <div>
+          <p class="text-sm font-medium text-gray-900">{{ m.get_full_name|default:m.username }}</p>
+          <p class="text-sm text-gray-500">{{ m.email }}</p>
+        </div>
+        <div>
+          <a href="{% url 'users:team_remove_member' team.pk m.pk %}" class="text-red-600">Remove</a>
+        </div>
+      </li>
+      {% empty %}
+      <li class="px-4 py-4 sm:px-6">No members.</li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  {% if user.role == 'ADMIN' %}
+  <div class="mt-6 bg-white shadow overflow-hidden sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h2 class="text-lg font-medium text-gray-900">Add Member</h2>
+    </div>
+    <div class="px-4 py-5 sm:p-6">
+      <form method="post" action="{% url 'users:team_add_member_post' team.pk %}" class="flex gap-3 items-center">
+        {% csrf_token %}
+        <select name="user_id" class="border border-gray-300 rounded px-3 py-2 min-w-[240px]">
+          <option value="">Select user</option>
+          {% for u in available_users %}
+            <option value="{{ u.pk }}">{{ u.get_full_name|default:u.username }} ({{ u.email }})</option>
+          {% endfor %}
+        </select>
+        <button type="submit" class="px-4 py-2 bg-indigo-600 text-white rounded">Add</button>
+      </form>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+

@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}AI Insights - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto py-6 sm:px-6 lg:px-8">
+  <div class="bg-white shadow sm:rounded-lg">
+    <div class="px-4 py-5 sm:px-6">
+      <h3 class="text-lg leading-6 font-medium text-gray-900">AI Insights</h3>
+      <p class="mt-1 max-w-2xl text-sm text-gray-500">Executive summary and recommended actions</p>
+    </div>
+    <div class="border-t border-gray-200">
+      <div class="px-4 py-5 sm:p-6 whitespace-pre-line text-gray-800">
+        {{ summary }}
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 text-right">
+    <a href="{% url 'ai:risk_predictions' %}" class="px-4 py-2 bg-indigo-600 text-white rounded">View Risk Predictions</a>
+  </div>
+</div>
+{% endblock %}
+
+

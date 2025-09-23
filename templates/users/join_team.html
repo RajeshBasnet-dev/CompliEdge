@@ -1,0 +1,16 @@
+{% extends 'base.html' %}
+
+{% block title %}Join Team - CompliEdge{% endblock %}
+
+{% block content %}
+<div class="max-w-md mx-auto py-6 sm:px-6 lg:px-8">
+  <h1 class="text-2xl font-bold mb-4">Join a Team</h1>
+  <form method="post" class="bg-white shadow sm:rounded-lg p-6">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit" class="mt-4 px-4 py-2 bg-indigo-600 text-white rounded">Join</button>
+  </form>
+</div>
+{% endblock %}
+
+
