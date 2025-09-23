@@ -1,0 +1,11 @@
+# Treat all HTML files as linguist-vendored (ignored in language stats)
+*.html linguist-vendored
+
+# Treat all CSS, JS, and other frontend files as linguist-vendored
+*.css linguist-vendored
+*.js linguist-vendored
+*.json linguist-vendored
+*.md linguist-vendored
+
+# Python files are counted normally (so Python will dominate)
+*.py linguist-language=Python
