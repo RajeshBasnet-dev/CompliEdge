@@ -1,11 +1,12 @@
 {% extends 'base.html' %}
 
-{% block title %}Press - CompliEdge{% endblock %}
+{% block title %}Press & Media - CompliEdge{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
     <div class="px-4 py-6 sm:px-0">
-        <div class="md:flex md:items-center md:justify-between mb-6">
+        <!-- Header & Hero Section -->
+        <div class="md:flex md:items-center md:justify-between mb-8">
             <div class="flex-1 min-w-0">
                 <h1 class="text-3xl font-bold leading-7 text-gray-900 sm:text-4xl sm:truncate">
                     Press & Media
@@ -16,6 +17,7 @@
             </div>
         </div>
         
+        <!-- Media Contact Section -->
         <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
             <div class="px-4 py-5 sm:px-6">
                 <h2 class="text-xl leading-6 font-medium text-gray-900">
@@ -38,7 +40,39 @@
                                 <div class="ml-4">
                                     <h3 class="text-lg font-medium text-gray-900">General Inquiries</h3>
                                     <p class="mt-1 text-sm text-gray-500">
-                                        <a href="mailto:press@compliedge.com" class="text-indigo-600 hover:text-indigo-500">press@compliedge.com</a>
+                                        <a href="mailto:basnetrajesh245@gmail.com" class="text-indigo-600 hover:text-indigo-500">basnetrajesh245@gmail.com</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-blue-100 rounded-md p-2">
+                                    <svg class="h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                                    </svg>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-medium text-gray-900">GitHub</h3>
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        <a href="https://github.com/RajeshBasnet-dev" class="text-indigo-600 hover:text-indigo-500" target="_blank">RajeshBasnet-dev</a>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <div class="flex items-center">
+                                <div class="flex-shrink-0 bg-blue-100 rounded-md p-2">
+                                    <svg class="h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                                    </svg>
+                                </div>
+                                <div class="ml-4">
+                                    <h3 class="text-lg font-medium text-gray-900">LinkedIn</h3>
+                                    <p class="mt-1 text-sm text-gray-500">
+                                        <a href="https://www.linkedin.com/in/rajesh-basnet-360188340/" class="text-indigo-600 hover:text-indigo-500" target="_blank">Rajesh Basnet</a>
                                     </p>
                                 </div>
                             </div>
@@ -54,13 +88,13 @@
                                 <div class="ml-4">
                                     <h3 class="text-lg font-medium text-gray-900">Phone</h3>
                                     <p class="mt-1 text-sm text-gray-500">
-                                        +1 (555) 123-4567
+                                        +977 9749782458
                                     </p>
                                 </div>
                             </div>
                         </div>
                         
-                        <div class="bg-gray-50 p-6 rounded-lg">
+                        <div class="bg-gray-50 p-6 rounded-lg sm:col-span-2">
                             <div class="flex items-center">
                                 <div class="flex-shrink-0 bg-blue-100 rounded-md p-2">
                                     <svg class="h-6 w-6 text-blue-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -71,8 +105,7 @@
                                 <div class="ml-4">
                                     <h3 class="text-lg font-medium text-gray-900">Address</h3>
                                     <p class="mt-1 text-sm text-gray-500">
-                                        123 Compliance St.<br>
-                                        San Francisco, CA 94105
+                                        Butwal, Nepal
                                     </p>
                                 </div>
                             </div>
@@ -82,96 +115,98 @@
             </div>
         </div>
         
-        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
-            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
-                <div class="px-4 py-5 sm:px-6">
-                    <h2 class="text-xl leading-6 font-medium text-gray-900">
-                        Latest News
-                    </h2>
-                </div>
-                <div class="border-t border-gray-200">
-                    <ul class="divide-y divide-gray-200">
-                        <li>
-                            <a href="#" class="block hover:bg-gray-50">
-                                <div class="px-4 py-4 sm:px-6">
-                                    <div class="flex items-center justify-between">
-                                        <p class="text-lg font-medium text-indigo-600 truncate">CompliEdge Announces Series B Funding</p>
-                                        <div class="ml-2 flex-shrink-0 flex">
-                                            <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
-                                                Funding
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="mt-2 flex items-center text-sm text-gray-500">
-                                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                        </svg>
-                                        <span>
-                                            September 18, 2025
-                                        </span>
-                                    </div>
-                                    <p class="mt-2 text-sm text-gray-600">
-                                        CompliEdge raises $25M in Series B funding to accelerate growth and expand GRC platform capabilities.
-                                    </p>
-                                </div>
-                            </a>
-                        </li>
-                        
-                        <li>
-                            <a href="#" class="block hover:bg-gray-50">
-                                <div class="px-4 py-4 sm:px-6">
-                                    <div class="flex items-center justify-between">
-                                        <p class="text-lg font-medium text-indigo-600 truncate">New Partnership with Major Cloud Provider</p>
-                                        <div class="ml-2 flex-shrink-0 flex">
-                                            <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
-                                                Partnership
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="mt-2 flex items-center text-sm text-gray-500">
-                                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                        </svg>
-                                        <span>
-                                            September 12, 2025
-                                        </span>
-                                    </div>
-                                    <p class="mt-2 text-sm text-gray-600">
-                                        CompliEdge partners with leading cloud provider to offer integrated compliance solutions for enterprise customers.
-                                    </p>
-                                </div>
-                            </a>
-                        </li>
-                        
-                        <li>
-                            <a href="#" class="block hover:bg-gray-50">
-                                <div class="px-4 py-4 sm:px-6">
-                                    <div class="flex items-center justify-between">
-                                        <p class="text-lg font-medium text-indigo-600 truncate">CompliEdge Named in Gartner Magic Quadrant</p>
-                                        <div class="ml-2 flex-shrink-0 flex">
-                                            <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
-                                                Recognition
-                                            </p>
-                                        </div>
-                                    </div>
-                                    <div class="mt-2 flex items-center text-sm text-gray-500">
-                                        <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
-                                            <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
-                                        </svg>
-                                        <span>
-                                            August 28, 2025
-                                        </span>
-                                    </div>
-                                    <p class="mt-2 text-sm text-gray-600">
-                                        CompliEdge recognized as a Leader in the Gartner Magic Quadrant for GRC Solutions for the second consecutive year.
-                                    </p>
-                                </div>
-                            </a>
-                        </li>
-                    </ul>
-                </div>
+        <!-- Latest News Section -->
+        <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-8">
+            <div class="px-4 py-5 sm:px-6">
+                <h2 class="text-xl leading-6 font-medium text-gray-900">
+                    Latest News
+                </h2>
             </div>
-            
+            <div class="border-t border-gray-200">
+                <ul class="divide-y divide-gray-200">
+                    <li>
+                        <a href="#" class="block hover:bg-gray-50">
+                            <div class="px-4 py-4 sm:px-6">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-lg font-medium text-indigo-600 truncate">CompliEdge Announces Series B Funding</p>
+                                    <div class="ml-2 flex-shrink-0 flex">
+                                        <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            Funding
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm text-gray-500">
+                                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>
+                                        Sept 18, 2025
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-600">
+                                    CompliEdge raises $25M in Series B funding to accelerate growth and expand GRC platform capabilities.
+                                </p>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li>
+                        <a href="#" class="block hover:bg-gray-50">
+                            <div class="px-4 py-4 sm:px-6">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-lg font-medium text-indigo-600 truncate">New Partnership with Major Cloud Provider</p>
+                                    <div class="ml-2 flex-shrink-0 flex">
+                                        <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            Partnership
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm text-gray-500">
+                                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>
+                                        Sept 12, 2025
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-600">
+                                    CompliEdge partners with leading cloud provider to offer integrated compliance solutions for enterprise customers.
+                                </p>
+                            </div>
+                        </a>
+                    </li>
+                    
+                    <li>
+                        <a href="#" class="block hover:bg-gray-50">
+                            <div class="px-4 py-4 sm:px-6">
+                                <div class="flex items-center justify-between">
+                                    <p class="text-lg font-medium text-indigo-600 truncate">CompliEdge Named in Gartner Magic Quadrant</p>
+                                    <div class="ml-2 flex-shrink-0 flex">
+                                        <p class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                            Recognition
+                                        </p>
+                                    </div>
+                                </div>
+                                <div class="mt-2 flex items-center text-sm text-gray-500">
+                                    <svg class="flex-shrink-0 mr-1.5 h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
+                                        <path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" />
+                                    </svg>
+                                    <span>
+                                        Aug 28, 2025
+                                    </span>
+                                </div>
+                                <p class="mt-2 text-sm text-gray-600">
+                                    CompliEdge recognized as a Leader in the Gartner Magic Quadrant for GRC Solutions for the second consecutive year.
+                                </p>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 gap-6 lg:grid-cols-2 mb-8">
+            <!-- Resources Section -->
             <div class="bg-white shadow overflow-hidden sm:rounded-lg">
                 <div class="px-4 py-5 sm:px-6">
                     <h2 class="text-xl leading-6 font-medium text-gray-900">
@@ -191,7 +226,12 @@
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-indigo-600">Press Kit</p>
-                                            <p class="mt-1 text-sm text-gray-500">Download our company logos, executive bios, and fact sheet</p>
+                                            <p class="mt-1 text-sm text-gray-500">Downloadable logos, fact sheet, bios</p>
+                                        </div>
+                                        <div class="ml-auto">
+                                            <button class="inline-flex items-center px-3 py-1 border border-transparent text-sm font-medium rounded-md shadow-sm text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+                                                Download
+                                            </button>
                                         </div>
                                     </div>
                                 </div>
@@ -209,7 +249,7 @@
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-indigo-600">Executive Bios</p>
-                                            <p class="mt-1 text-sm text-gray-500">Learn more about our leadership team</p>
+                                            <p class="mt-1 text-sm text-gray-500">Info about leadership team</p>
                                         </div>
                                     </div>
                                 </div>
@@ -227,7 +267,7 @@
                                         </div>
                                         <div class="ml-3">
                                             <p class="text-sm font-medium text-indigo-600">Company Fact Sheet</p>
-                                            <p class="mt-1 text-sm text-gray-500">Key facts and figures about CompliEdge</p>
+                                            <p class="mt-1 text-sm text-gray-500">Key facts and figures</p>
                                         </div>
                                     </div>
                                 </div>
@@ -236,63 +276,79 @@
                     </ul>
                 </div>
             </div>
-        </div>
-        
-        <div class="bg-white shadow overflow-hidden sm:rounded-lg">
-            <div class="px-4 py-5 sm:px-6">
-                <h2 class="text-xl leading-6 font-medium text-gray-900">
-                    In the News
-                </h2>
-            </div>
-            <div class="border-t border-gray-200">
-                <div class="px-4 py-5 sm:p-6">
-                    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                        <div class="bg-gray-50 p-6 rounded-lg">
-                            <div class="flex items-center">
+            
+            <!-- In the News Section -->
+            <div class="bg-white shadow overflow-hidden sm:rounded-lg">
+                <div class="px-4 py-5 sm:px-6">
+                    <h2 class="text-xl leading-6 font-medium text-gray-900">
+                        In the News
+                    </h2>
+                </div>
+                <div class="border-t border-gray-200">
+                    <div class="px-4 py-5 sm:p-6">
+                        <div class="space-y-6">
+                            <div class="flex">
                                 <div class="flex-shrink-0">
-                                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16" />
+                                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 flex items-center justify-center">
+                                        <span class="text-xs text-gray-500 font-bold">TC</span>
+                                    </div>
                                 </div>
                                 <div class="ml-4">
-                                    <h3 class="text-lg font-medium text-gray-900">TechCrunch</h3>
+                                    <div class="flex items-center">
+                                        <h3 class="text-lg font-medium text-gray-900">TechCrunch</h3>
+                                        <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-green-100 text-green-800">
+                                            Funding
+                                        </span>
+                                    </div>
                                     <p class="mt-1 text-sm text-gray-500">
                                         "CompliEdge Raises $25M to Simplify Enterprise Compliance"
                                     </p>
                                     <p class="mt-2 text-xs text-gray-400">
-                                        September 18, 2025
+                                        Sep 18, 2025
                                     </p>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <div class="bg-gray-50 p-6 rounded-lg">
-                            <div class="flex items-center">
+                            
+                            <div class="flex">
                                 <div class="flex-shrink-0">
-                                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16" />
+                                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 flex items-center justify-center">
+                                        <span class="text-xs text-gray-500 font-bold">F</span>
+                                    </div>
                                 </div>
                                 <div class="ml-4">
-                                    <h3 class="text-lg font-medium text-gray-900">Forbes</h3>
+                                    <div class="flex items-center">
+                                        <h3 class="text-lg font-medium text-gray-900">Forbes</h3>
+                                        <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                            Recognition
+                                        </span>
+                                    </div>
                                     <p class="mt-1 text-sm text-gray-500">
                                         "How CompliEdge is Changing the GRC Landscape"
                                     </p>
                                     <p class="mt-2 text-xs text-gray-400">
-                                        September 5, 2025
+                                        Sep 5, 2025
                                     </p>
                                 </div>
                             </div>
-                        </div>
-                        
-                        <div class="bg-gray-50 p-6 rounded-lg">
-                            <div class="flex items-center">
+                            
+                            <div class="flex">
                                 <div class="flex-shrink-0">
-                                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16" />
+                                    <div class="bg-gray-200 border-2 border-dashed rounded-xl w-16 h-16 flex items-center justify-center">
+                                        <span class="text-xs text-gray-500 font-bold">WSJ</span>
+                                    </div>
                                 </div>
                                 <div class="ml-4">
-                                    <h3 class="text-lg font-medium text-gray-900">Wall Street Journal</h3>
+                                    <div class="flex items-center">
+                                        <h3 class="text-lg font-medium text-gray-900">Wall Street Journal</h3>
+                                        <span class="ml-2 px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-purple-100 text-purple-800">
+                                            Market
+                                        </span>
+                                    </div>
                                     <p class="mt-1 text-sm text-gray-500">
                                         "Enterprise Compliance Solutions See Surge in Demand"
                                     </p>
                                     <p class="mt-2 text-xs text-gray-400">
-                                        August 22, 2025
+                                        Aug 22, 2025
                                     </p>
                                 </div>
                             </div>
